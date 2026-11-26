@@ -40,7 +40,7 @@ from app.importer.service import import_files  # noqa: E402
 from app.llm_gateway.gateway import GatewayError, LLMGateway, NameConfirmationRequired, QuestionBlocked  # noqa: E402
 from app.settings import get_settings  # noqa: E402
 from app.vault.reidentify import client_names  # noqa: E402
-from tests.test_no_identifier_leaves import all_vault_values, leaks  # noqa: E402
+from tests.leakcheck import all_vault_values, leaks  # noqa: E402
 
 AGENT = Principal("e2e-agent", "e2e-agency", Role.AGENT)
 FIXTURES = ["mislaka/hevrotbituah_alon.xml", "mislaka/kupotgemel_gefen.xml",
@@ -62,6 +62,9 @@ class Recorder:
 
 
 def main() -> int:
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY is not set. Export the dev key and run again.", file=sys.stderr)
+        return 2
     settings = get_settings()
     engine = create_engine(settings.db_url_migrate)
     command.upgrade(Config(str(ROOT / "alembic.ini")), "head")
