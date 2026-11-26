@@ -100,3 +100,21 @@ def test_reidentify_refuses_tokens_the_principal_may_not_see():
 
 def test_synthetic_ids_are_valid():
     assert is_valid_israeli_id(identity(7, "a", "b").id_number)
+
+
+def test_dlp_blocklist_covers_the_whole_agency_and_only_it():
+    from app.dlp.scanner import DlpScanner
+    from app.vault.blocklist import load_known_identifiers
+
+    mine = seed_client(AGENT_A1, identity(8, "אביגיל", "סינתטי"), n=8)
+    colleague = seed_client(AGENT_A2, identity(9, "נועה", "בדיוני"), n=9)
+    foreign = seed_client(ADMIN_B, identity(10, "תמר", "מדומה"), n=10)
+
+    scanner = DlpScanner(load_known_identifiers(AGENT_A1))
+    for c in (mine, colleague):  # a colleague's client must be caught too
+        i = c.identity
+        for value in [c.full_name, i.last_name, i.id_number, i.phone, i.phone.replace("-", ""),
+                      i.email, i.address, c.policies[0].number]:
+            assert scanner.scan(f"טקסט {value} טקסט"), value
+    # Another agency's names are not in this agency's list.
+    assert [f for f in scanner.scan(foreign.full_name) if f.kind == "client_name"] == []

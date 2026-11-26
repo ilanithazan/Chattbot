@@ -1,0 +1,23 @@
+# Domain words that may appear in data sent to the model or in questions:
+# managing companies and product terms. A word listed here is not treated as a
+# client's name when it stands alone (a client named "הראל" would otherwise
+# block every question about the company הראל). Full names are still caught.
+הראל
+מגדל
+מנורה מבטחים
+הפניקס
+כלל
+איילון
+הכשרה
+אלטשולר שחם
+מיטב
+מור
+אנליסט
+ילין לפידות
+אינפיניטי
+הלמן אלדובי
+פסגות
+אקסלנס
+עמיתים
+מקפת
+מבטחים
