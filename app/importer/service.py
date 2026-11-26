@@ -50,6 +50,9 @@ class ImportSummary:
     policies_new: int = 0
     policies_updated: int = 0
     rows_rejected: int = 0
+    # New clients that the distributor mapping gave to an agent other than the
+    # uploader. A count only: the uploader may not be allowed to see who they are.
+    clients_assigned_to_others: int = 0
     rejections_by_reason: dict[str, int] = field(default_factory=dict)
 
     def as_dict(self) -> dict:
@@ -176,6 +179,7 @@ def import_files(principal: Principal, uploads: list[tuple[str, bytes]]) -> Impo
                 if agent and token in new_clients and token not in assigned:
                     _assign(conn, principal, token, agent)
                     assigned.add(token)
+                    summary.clients_assigned_to_others += agent != principal.user_id
         for token in new_clients - assigned:  # otherwise: to the uploader
             _assign(conn, principal, token, principal.user_id)
 
@@ -186,13 +190,15 @@ def import_files(principal: Principal, uploads: list[tuple[str, bytes]]) -> Impo
             "clients_found": summary.clients_found, "clients_new": summary.clients_new,
             "policies_new": summary.policies_new, "policies_updated": summary.policies_updated,
             "rows_rejected": summary.rows_rejected,
+            "clients_assigned_to_others": summary.clients_assigned_to_others,
         }
         conn.execute(
             text(
                 "INSERT INTO analytics.import_runs (agency_id, user_id, source, clients_found,"
-                " clients_new, policies_new, policies_updated, rows_rejected, rejections)"
+                " clients_new, policies_new, policies_updated, rows_rejected,"
+                " clients_assigned_to_others, rejections)"
                 " VALUES (:a, :u, :s, :clients_found, :clients_new, :policies_new,"
-                " :policies_updated, :rows_rejected, CAST(:r AS jsonb))"
+                " :policies_updated, :rows_rejected, :clients_assigned_to_others, CAST(:r AS jsonb))"
             ),
             counts | {"a": principal.agency_id, "u": principal.user_id, "s": ",".join(sources),
                       "r": json.dumps(summary.rejections_by_reason)},
@@ -263,6 +269,8 @@ def _write_policy(conn: Connection, principal: Principal, client_token: str, pol
         "product": policy.product_type, "company": policy.managing_company, "status": policy.status,
         "bal": policy.balance, "dep": policy.monthly_deposit, "prem": policy.monthly_premium,
         "fd": policy.deposit_fee_pct, "fa": policy.accumulation_fee_pct,
+        "fds": getattr(policy, 'deposit_fee_source', None) if policy.deposit_fee_pct is not None else None,
+        "fas": getattr(policy, 'accumulation_fee_source', None) if policy.accumulation_fee_pct is not None else None,
         "track": policy.investment_track,
         "jm": policy.join_date.month if policy.join_date else None,
         "jy": policy.join_date.year if policy.join_date else None,
@@ -270,8 +278,10 @@ def _write_policy(conn: Connection, principal: Principal, client_token: str, pol
     insert = (
         "INSERT INTO analytics.policies (policy_token, client_token, agency_id, product_type,"
         " managing_company, status, balance, monthly_deposit, monthly_premium, deposit_fee_pct,"
-        " accumulation_fee_pct, investment_track, join_month, join_year)"
-        " VALUES (:p, :t, :a, :product, :company, :status, :bal, :dep, :prem, :fd, :fa, :track, :jm, :jy)"
+        " accumulation_fee_pct, deposit_fee_source, accumulation_fee_source, investment_track,"
+        " join_month, join_year)"
+        " VALUES (:p, :t, :a, :product, :company, :status, :bal, :dep, :prem, :fd, :fa, :fds, :fas,"
+        " :track, :jm, :jy)"
         " ON CONFLICT (policy_token) DO UPDATE SET updated_at = now(), "
     )
     if source == "mislaka":
@@ -283,6 +293,10 @@ def _write_policy(conn: Connection, principal: Principal, client_token: str, pol
                 " balance = excluded.balance, monthly_deposit = excluded.monthly_deposit,"
                 " deposit_fee_pct = excluded.deposit_fee_pct,"
                 " accumulation_fee_pct = excluded.accumulation_fee_pct,"
+                " deposit_fee_source = excluded.deposit_fee_source,"
+                " accumulation_fee_source = excluded.accumulation_fee_source,"
+                # Risk products carry a premium in Mislaka; otherwise keep the Har HaBituach one.
+                " monthly_premium = coalesce(excluded.monthly_premium, analytics.policies.monthly_premium),"
                 " investment_track = excluded.investment_track,"
                 " join_month = excluded.join_month, join_year = excluded.join_year"
             ),
@@ -295,7 +309,7 @@ def _write_policy(conn: Connection, principal: Principal, client_token: str, pol
         # adds the premium and fills gaps; it never overwrites Mislaka data.
         conn.execute(
             text(
-                insert + "monthly_premium = excluded.monthly_premium,"
+                insert + "monthly_premium = coalesce(excluded.monthly_premium, analytics.policies.monthly_premium),"
                 " join_month = coalesce(analytics.policies.join_month, excluded.join_month),"
                 " join_year = coalesce(analytics.policies.join_year, excluded.join_year)"
             ),
@@ -309,9 +323,11 @@ def _write_policy(conn: Connection, principal: Principal, client_token: str, pol
         conn.execute(
             text(
                 "INSERT INTO analytics.coverages (policy_token, client_token, agency_id,"
-                " coverage_type, amount, payout_type) VALUES (:p, :t, :a, :ct, :amt, :pt)"
+                " coverage_type, amount, payout_type, payout_type_source)"
+                " VALUES (:p, :t, :a, :ct, :amt, :pt, :pts)"
             ),
             {"p": token, "t": client_token, "a": principal.agency_id, "ct": cover.coverage_type,
-             "amt": cover.amount, "pt": cover.payout_type},
+             "amt": cover.amount, "pt": cover.payout_type,
+             "pts": getattr(cover, 'payout_type_source', None) if cover.payout_type else None},
         )
     return "new" if created else "updated"

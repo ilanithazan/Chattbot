@@ -15,5 +15,6 @@ uploads/
 # Official specs and header-only templates (no client data)
 !docs/specs/**
 
-# Local tooling
-.claude/
+# Local tooling. .claude/settings.json is committed: it denies reading .env files.
+.claude/worktrees/
+.claude/settings.local.json

@@ -21,6 +21,7 @@ class CoverageItem(_Strict):
     coverage_type: str
     amount: float | None
     payout_type: str | None  # "monthly" (a monthly benefit) or "lump_sum"
+    payout_type_source: str | None  # "file" (stated in the source) or "default" (our estimate by cover type)
 
 
 class PolicyItem(_Strict):
@@ -93,6 +94,7 @@ class SummaryCoverage(_Strict):
     coverage_type: str
     amount: int | None
     payout_type: str | None
+    payout_type_source: str | None
 
 
 class SummaryPolicy(_Strict):

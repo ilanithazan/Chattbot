@@ -335,6 +335,7 @@ class ToolExecutor:
                             # A monthly benefit of a few thousand ₪ would vanish at ₪1,000 steps.
                             amount=round_to(c.amount, 100 if c.payout_type == "monthly" else 1000),
                             payout_type=c.payout_type,
+                            payout_type_source=c.payout_type_source,
                         )
                         for c in p.coverages
                     ],

@@ -319,6 +319,11 @@ function renderImport(fileName, summary) {
     kpi("פוליסות חדשות", summary.policies_new), kpi("פוליסות שעודכנו", summary.policies_updated),
     kpi("שורות שנדחו", summary.rows_rejected));
   card.append(kpis);
+  if (summary.clients_assigned_to_others) {
+    // A count only: these clients belong to other agents and are not listed here.
+    card.append(el("div", "assigned-note",
+      `${summary.clients_assigned_to_others} לקוחות חדשים שויכו לסוכנים אחרים לפי מספר המפיץ, ולכן אינם מופיעים ברשימה שלכם.`));
+  }
   if (summary.rows_rejected) {
     const details = el("details");
     details.open = true;

@@ -35,16 +35,21 @@ def load_client_chat_input(principal: Principal, client_token: str) -> ClientCha
         ).all()
         coverages = conn.execute(
             text(
-                "SELECT policy_token, coverage_type, amount, payout_type FROM analytics.coverages"
+                "SELECT policy_token, coverage_type, amount, payout_type, payout_type_source FROM analytics.coverages"
                 " WHERE client_token = :t ORDER BY coverage_type, payout_type, id"
             ),
             {"t": client_token},
         ).all()
 
     by_policy: dict[str, list[CoverageItem]] = {}
-    for policy_token, coverage_type, amount, payout_type in coverages:
+    for policy_token, coverage_type, amount, payout_type, payout_type_source in coverages:
         by_policy.setdefault(policy_token, []).append(
-            CoverageItem(coverage_type=coverage_type, amount=_num(amount), payout_type=payout_type)
+            CoverageItem(
+                coverage_type=coverage_type,
+                amount=_num(amount),
+                payout_type=payout_type,
+                payout_type_source=payout_type_source,
+            )
         )
     return ClientChatInput(
         client=client_token,

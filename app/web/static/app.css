@@ -157,6 +157,7 @@ bdi.num { unicode-bidi: isolate; }
 .result.failed { border-color: var(--err-line); background: var(--err-bg); }
 .result .name { font-weight: 600; overflow-wrap: anywhere; }
 .result .kpis { grid-template-columns: repeat(5, 1fr); margin: 10px 0 0; }
+.assigned-note { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); font-size: 13.5px; }
 .result details { margin-top: 10px; font-size: 13.5px; }
 .result summary { cursor: pointer; color: var(--muted); }
 .result .file { margin-top: 8px; }

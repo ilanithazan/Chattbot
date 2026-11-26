@@ -195,9 +195,14 @@ def test_distributor_number_decides_the_agent_for_new_clients(owner_engine, owne
         conn.execute(text("INSERT INTO analytics.distributor_map VALUES ('agency-a', 'אלון חברה לביטוח', 'D-42', 'agent-a2')"))
     with owner_engine.begin() as conn:  # another agency's mapping must not apply
         conn.execute(text("INSERT INTO analytics.distributor_map VALUES ('agency-b', 'אלון חברה לביטוח', 'D-42', 'agent-b1')"))
-    import_files(AGENT_A1, [fixture(ALON)])
+    summary = import_files(AGENT_A1, [fixture(ALON)])
+    # The uploader is told how many, never who.
+    assert summary.clients_assigned_to_others == 3
+    reported = json.dumps(summary.as_dict(), ensure_ascii=False)
+    assert "client_" not in reported and "דנה" not in reported
     assert set(owner.execute(text("SELECT agent_user_id FROM analytics.client_assignment")).scalars()) == {"agent-a2"}
     assert len(client_names(AGENT_A2)) == 3 and client_names(AGENT_A1) == {}
+    assert owner.execute(text("SELECT clients_assigned_to_others FROM analytics.import_runs")).scalar() == 3
     # Existing clients keep their agent when another agent uploads them again.
     import_files(AGENT_A1, [fixture(ALON)])
     assert count(owner, "analytics.client_assignment") == 3
