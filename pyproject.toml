@@ -1,0 +1,26 @@
+[project]
+name = "formaly-pension-chat"
+version = "0.1.0"
+description = "Pension data import and privacy-preserving chatbot for insurance agencies"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.13",
+    "cryptography>=42",
+    "pyjwt>=2.8",
+    "pydantic>=2.7",
+    "anthropic>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

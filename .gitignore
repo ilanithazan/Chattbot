@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+*.egg-info/
+# Never commit client files of any kind
+uploads/
+*.xlsx
+*.xls
+*.csv
+!tests/fixtures/**
