@@ -1,0 +1,1503 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Mimshak xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <KoteretKovetz>
+    <SUG-MIMSHAK>1</SUG-MIMSHAK>
+    <MISPAR-GIRSAT-XML>009</MISPAR-GIRSAT-XML>
+    <TAARICH-BITZUA>20261031120000</TAARICH-BITZUA>
+    <KOD-SVIVAT-AVODA>1</KOD-SVIVAT-AVODA>
+    <KIVUN-MIMSHAK-XML>3</KIVUN-MIMSHAK-XML>
+    <KOD-SHOLEACH>510000001</KOD-SHOLEACH>
+    <SHEM-SHOLEACH>מסלקה לדוגמה</SHEM-SHOLEACH>
+    <KOD-MEZAHE-METAFEL xsi:nil="true"/>
+    <SHEM-METAFEL xsi:nil="true"/>
+    <MEZAHE-HAAVARA>SYNTHETIC-0001</MEZAHE-HAAVARA>
+    <MISPAR-HAKOVETZ>20261031120000510000001</MISPAR-HAKOVETZ>
+  </KoteretKovetz>
+  <YeshutYatzran>
+    <KOD-MEZAHE-YATZRAN>510000033</KOD-MEZAHE-YATZRAN>
+    <SHEM-YATZRAN>ברוש פנסיה וגמל</SHEM-YATZRAN>
+    <MEZAHE-LAKOACH-MISLAKA xsi:nil="true"/>
+    <IshKesherYeshutYatzran>
+      <SHEM-PRATI>מוקד</SHEM-PRATI>
+      <SHEM-MISHPACHA>שירות</SHEM-MISHPACHA>
+      <ERETZ xsi:nil="true"/>
+      <SHEM-YISHUV xsi:nil="true"/>
+      <SEMEL-YESHUV xsi:nil="true"/>
+      <SHEM-RECHOV xsi:nil="true"/>
+      <MISPAR-BAIT xsi:nil="true"/>
+      <MISPAR-KNISA xsi:nil="true"/>
+      <MISPAR-DIRA xsi:nil="true"/>
+      <MIKUD xsi:nil="true"/>
+      <TA-DOAR xsi:nil="true"/>
+      <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+      <MISPAR-SHLUCHA xsi:nil="true"/>
+      <MISPAR-CELLULARI xsi:nil="true"/>
+      <MISPAR-FAX xsi:nil="true"/>
+      <E-MAIL xsi:nil="true"/>
+      <HEAROT xsi:nil="true"/>
+    </IshKesherYeshutYatzran>
+    <Mutzarim>
+      <Mutzar>
+        <YeshutNimaansofi>
+          <KOD-NIMAAN>3</KOD-NIMAAN>
+          <SUG-MEZAHE-NIMAAN>12</SUG-MEZAHE-NIMAAN>
+          <MISPAR-ZIHUI-NIMAAN>70012345</MISPAR-ZIHUI-NIMAAN>
+          <MISPAR-ZIHUI-ETZEL-YATZRAN-NIMAAN xsi:nil="true"/>
+        </YeshutNimaansofi>
+        <NetuneiMutzar>
+          <KOD-MEZAHE-YATZRAN>510000033</KOD-MEZAHE-YATZRAN>
+          <KOD-MEZAHE-METAFEL xsi:nil="true"/>
+          <SUG-MUTZAR>2</SUG-MUTZAR>
+          <SHEM-KOVETZ-MEKORI xsi:nil="true"/>
+          <MISPAR-SHURA-MEKORI xsi:nil="true"/>
+          <RESERVA-MISLAKA xsi:nil="true"/>
+          <MISPAR-MISLAKA xsi:nil="true"/>
+          <STATUS-RESHOMA>1</STATUS-RESHOMA>
+          <MISPAR-SHORA xsi:nil="true"/>
+          <TOTAL-ZEHUT-PER-MONTH xsi:nil="true"/>
+          <TOTAL-MUTZARIM-PER-MONTH xsi:nil="true"/>
+          <YeshutMaasik>
+            <MPR-MAASIK-BE-YATZRAN>E-0001</MPR-MAASIK-BE-YATZRAN>
+            <SUG-MEZAHE-MAASIK>1</SUG-MEZAHE-MAASIK>
+            <MISPAR-MEZAHE-MAASIK>510000099</MISPAR-MEZAHE-MAASIK>
+            <MISPAR-TIK-NIKUIIM xsi:nil="true"/>
+            <SHEM-MAASIK>מעסיק לדוגמה בעמ</SHEM-MAASIK>
+            <ERETZ xsi:nil="true"/>
+            <SHEM-YISHUV>עיר לדוגמה</SHEM-YISHUV>
+            <SEMEL-YESHUV xsi:nil="true"/>
+            <SHEM-RECHOV xsi:nil="true"/>
+            <MISPAR-BAIT xsi:nil="true"/>
+            <MISPAR-KNISA xsi:nil="true"/>
+            <MISPAR-DIRA xsi:nil="true"/>
+            <MIKUD xsi:nil="true"/>
+            <TA-DOAR xsi:nil="true"/>
+            <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+            <MISPAR-SHLUCHA xsi:nil="true"/>
+            <MISPAR-CELLULARI xsi:nil="true"/>
+            <MISPAR-FAX xsi:nil="true"/>
+            <E-MAIL xsi:nil="true"/>
+            <HEAROT xsi:nil="true"/>
+          </YeshutMaasik>
+          <YeshutLakoach>
+            <SUG-MEZAHE-LAKOACH>1</SUG-MEZAHE-LAKOACH>
+            <MISPAR-ZIHUY-LAKOACH>200000016</MISPAR-ZIHUY-LAKOACH>
+            <SHEM-PRATI>דנה</SHEM-PRATI>
+            <SHEM-MISHPACHA-KODEM xsi:nil="true"/>
+            <SHEM-MISHPACHA>בדיקה</SHEM-MISHPACHA>
+            <MIN>2</MIN>
+            <TAARICH-LEYDA>19850314</TAARICH-LEYDA>
+            <PTIRA>2</PTIRA>
+            <TAARICH-PTIRA xsi:nil="true"/>
+            <MATZAV-MISHPACHTI>2</MATZAV-MISHPACHTI>
+            <ERETZ>ישראל</ERETZ>
+            <SHEM-YISHUV>עיר לדוגמה</SHEM-YISHUV>
+            <SEMEL-YESHUV xsi:nil="true"/>
+            <SHEM-RECHOV>רחוב הדוגמה</SHEM-RECHOV>
+            <MISPAR-BAIT>61</MISPAR-BAIT>
+            <MISPAR-KNISA xsi:nil="true"/>
+            <MISPAR-DIRA>15</MISPAR-DIRA>
+            <MIKUD>1033221</MIKUD>
+            <TA-DOAR xsi:nil="true"/>
+            <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+            <MISPAR-SHLUCHA xsi:nil="true"/>
+            <MISPAR-CELLULARI>052-5550101</MISPAR-CELLULARI>
+            <MISPAR-FAX xsi:nil="true"/>
+            <E-MAIL>dana.bdika@example.test</E-MAIL>
+            <HEAROT xsi:nil="true"/>
+            <MISPAR-YELADIM>2</MISPAR-YELADIM>
+          </YeshutLakoach>
+        </NetuneiMutzar>
+        <HeshbonotOPolisot>
+          <HeshbonOPolisa>
+            <ASMACHTA-MEKORIT xsi:nil="true"/>
+            <MISPAR-POLISA-O-HESHBON>BR-900001</MISPAR-POLISA-O-HESHBON>
+            <SHEM-TOCHNIT>פנסיה מקיפה לדוגמה</SHEM-TOCHNIT>
+            <KIDOD-ACHID>000000000000000000000000000000</KIDOD-ACHID>
+            <MPR-MEFITZ-BE-YATZRAN>D-42</MPR-MEFITZ-BE-YATZRAN>
+            <TAARICH-NECHONUT>20261031</TAARICH-NECHONUT>
+            <TAARICH-HITZTARFUT-MUTZAR>20120301</TAARICH-HITZTARFUT-MUTZAR>
+            <TAARICH-HITZTARFUT-RISHON>20120301</TAARICH-HITZTARFUT-RISHON>
+            <SUG-KEREN-PENSIA>2</SUG-KEREN-PENSIA>
+            <PENSIA-VATIKA-O-HADASHA>2</PENSIA-VATIKA-O-HADASHA>
+            <TAARICH-IDKUN-STATUS>20261031</TAARICH-IDKUN-STATUS>
+            <STATUS-POLISA-O-CHESHBON>1</STATUS-POLISA-O-CHESHBON>
+            <MEVUTACH>1</MEVUTACH>
+            <TAARICH-TCHILA-RISK-ZMANI xsi:nil="true"/>
+            <TOM-TOKEF-RISK-ZMANI xsi:nil="true"/>
+            <SUG-POLISA xsi:nil="true"/>
+            <SUG-TOCHNIT-O-CHESHBON>1</SUG-TOCHNIT-O-CHESHBON>
+            <MADAD-BASIS xsi:nil="true"/>
+            <AZMADA-LEALVAHA xsi:nil="true"/>
+            <TAARICH-ACHRON-MOTAV-MUVET xsi:nil="true"/>
+            <KOLEL-ZAKAUT-AGACH>4</KOLEL-ZAKAUT-AGACH>
+            <SHIOR-AGACH-MEUADOT xsi:nil="true"/>
+            <TAARICH-CIUM-AVTACHT-TESOA xsi:nil="true"/>
+            <MISPAR-GIMLAOT xsi:nil="true"/>
+            <TIKUN-190>2</TIKUN-190>
+            <KAYAM-KISUY-HIZONI>2</KAYAM-KISUY-HIZONI>
+            <KISUY-ISHY-KVOZATI xsi:nil="true"/>
+            <NetuneiAmitOmevutach>
+              <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
+              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+            </NetuneiAmitOmevutach>
+            <NetuneiSheerim/>
+            <MaslulBituach>
+              <MASLUL-BITUACH-BAKEREN-PENSIA>000000000000000000000000000000</MASLUL-BITUACH-BAKEREN-PENSIA>
+              <SHEM-MASLUL-HABITUAH>מסלול ביטוח כללי</SHEM-MASLUL-HABITUAH>
+            </MaslulBituach>
+            <PerutShiabudIkul>
+              <HUTAL-SHIABUD>2</HUTAL-SHIABUD>
+              <HUTAL-IKUL>2</HUTAL-IKUL>
+            </PerutShiabudIkul>
+            <Halvaa>
+              <YESH-HALVAA-BAMUTZAR>2</YESH-HALVAA-BAMUTZAR>
+              <RAMAT-HALVAA xsi:nil="true"/>
+              <MISDAR-SIDURI-SHEL-HAHALVAA xsi:nil="true"/>
+              <SCHUM-HALVAA xsi:nil="true"/>
+              <TAARICH-KABALAT-HALVAA xsi:nil="true"/>
+              <TAARICH-SIYUM-HALVAA xsi:nil="true"/>
+              <YITRAT-HALVAA xsi:nil="true"/>
+              <TKUFAT-HALVAA xsi:nil="true"/>
+              <RIBIT xsi:nil="true"/>
+              <SUG-RIBIT xsi:nil="true"/>
+              <SUG-HATZNMADA xsi:nil="true"/>
+              <TADIRUT-HECHZER-HALVAA xsi:nil="true"/>
+              <SUG-HECHZER xsi:nil="true"/>
+              <SCHUM-HECHZER-TKUFATI xsi:nil="true"/>
+            </Halvaa>
+            <PirteyTvia>
+              <YESH-TVIA>2</YESH-TVIA>
+              <MISPAR-TVIA-BE-YATZRAN xsi:nil="true"/>
+              <MISPAR-KISUI-BE-YATZRAN xsi:nil="true"/>
+              <SHEM-KISUI-BE-YATZRAN xsi:nil="true"/>
+              <SUG-HATVIAA xsi:nil="true"/>
+              <OFEN-TASHLUM xsi:nil="true"/>
+              <KOD-STATUS-TVIAA xsi:nil="true"/>
+              <TAARICH-STATUS-TVIA xsi:nil="true"/>
+              <TAARICH-TECHILAT-TASHLUM xsi:nil="true"/>
+              <ACHUZ-MEUSHAR-O-K-A-SHICHRUR xsi:nil="true"/>
+              <SCHUM-TVIA-MEUSHAR xsi:nil="true"/>
+              <ACHUZ-NECHUT xsi:nil="true"/>
+            </PirteyTvia>
+            <YitraLefiGilPrisha>
+              <GIL-PRISHA>67.00</GIL-PRISHA>
+              <TOTAL-CHISACHON-MITZTABER-TZAFUY>0.00</TOTAL-CHISACHON-MITZTABER-TZAFUY>
+              <TZVIRAT-CHISACHON-CHAZUYA-LELO-PREMIYOT>0.00</TZVIRAT-CHISACHON-CHAZUYA-LELO-PREMIYOT>
+              <MEKADEM-MOVTACH-LEPRISHA xsi:nil="true"/>
+              <MEKADEM-HAVTACHST-TOCHELET xsi:nil="true"/>
+              <MEKADEM-HAVTACHST-TOCHELETPRISHA xsi:nil="true"/>
+              <SHEM-MASLOL xsi:nil="true"/>
+              <MEKADEM-HAVTACHAT-TSUA xsi:nil="true"/>
+              <MEKADEM-HAVTACHAT-TSUATKUFA xsi:nil="true"/>
+              <TKUFAT-HAGBALA-BESHANIM xsi:nil="true"/>
+              <TOCHELET-MASHPIA-KITZBA xsi:nil="true"/>
+              <TSUA-MASHPIA-KITZBA xsi:nil="true"/>
+              <SHEUR-PNS-ZIKNA-TZFUYA xsi:nil="true"/>
+              <Kupot>
+                <Kupa>
+                  <SUG-KUPA>1</SUG-KUPA>
+                  <SCHUM-KITZVAT-ZIKNA>0.00</SCHUM-KITZVAT-ZIKNA>
+                  <KITZVAT-HODSHIT-TZFUYA>0.00</KITZVAT-HODSHIT-TZFUYA>
+                  <ACHUZ-TSUA-BATACHAZIT>0.00</ACHUZ-TSUA-BATACHAZIT>
+                  <TOTAL-ITRA-TZFUYA-MECHUSHAV-LEHON-IM-PREMIOT xsi:nil="true"/>
+                  <TZVIRAT-CHISACHON-TZFUYA-LEHON-LELO-PREMIYOT xsi:nil="true"/>
+                  <TOTAL-SCHUM-MTZBR-TZAFUY-LEGIL-PRISHA-MECHUSHAV-LEKITZBA-IM-PREMIYOT>0.00</TOTAL-SCHUM-MTZBR-TZAFUY-LEGIL-PRISHA-MECHUSHAV-LEKITZBA-IM-PREMIYOT>
+                  <TOTAL-SCHUM-MITZVTABER-TZFUY-LEGIL-PRISHA-MECHUSHAV-HAMEYOAD-LEKITZBA-LELO-PREMIYOT>0.00</TOTAL-SCHUM-MITZVTABER-TZFUY-LEGIL-PRISHA-MECHUSHAV-HAMEYOAD-LEKITZBA-LELO-PREMIYOT>
+                </Kupa>
+              </Kupot>
+            </YitraLefiGilPrisha>
+            <Tsua>
+              <SHEUR-TSUA-NETO>0.00</SHEUR-TSUA-NETO>
+              <SHEUR-TSUA-BRUTO-CHS-1 xsi:nil="true"/>
+              <SHEUR-TSUA-MOVTACHAT-MEYOADOT xsi:nil="true"/>
+              <REVACH-HEFSED-BENIKOI-HOZAHOT xsi:nil="true"/>
+              <SIMAN-REVACH-HEFSED xsi:nil="true"/>
+              <ACHUZ-TSUA-BRUTO-CHS-2 xsi:nil="true"/>
+              <ACHUZ-TSUA-MUVTAHT xsi:nil="true"/>
+            </Tsua>
+            <PirteiTaktziv>
+              <PirteiOved>
+                <SUG-TOCHNIT-O-CHESHBON>1</SUG-TOCHNIT-O-CHESHBON>
+                <MPR-MAASIK-BE-YATZRAN>E-0001</MPR-MAASIK-BE-YATZRAN>
+                <STATUS-MAASIK>1</STATUS-MAASIK>
+                <SUG-BAAL-HAPOLISA-SHE-EINO-HAMEVUTACH xsi:nil="true"/>
+                <MISPAR-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+                <SHEM-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+              </PirteiOved>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>1</SUG-HAMAFKID>
+                <SUG-HAFRASHA>2</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.00</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>2</SUG-HAMAFKID>
+                <SUG-HAFRASHA>3</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.50</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutMasluleiHashkaa>
+                <KOD-SUG-MASLUL>1</KOD-SUG-MASLUL>
+                <KOD-SUG-HAFRASHA>2</KOD-SUG-HAFRASHA>
+                <ACHUZ-HAFKADA-LEHASHKAA>100.00</ACHUZ-HAFKADA-LEHASHKAA>
+                <SCHUM-TZVIRA-BAMASLUL>310000.00</SCHUM-TZVIRA-BAMASLUL>
+                <SHEM-MASLUL-HASHKAA>מסלול לבני 50 ומטה</SHEM-MASLUL-HASHKAA>
+                <SHEUR-DMEI-NIHUL-HAFKADA xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HAFKADA-MIVNE xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON-MIVNE xsi:nil="true"/>
+                <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                <TSUA-NETO xsi:nil="true"/>
+                <KOD-MASLUL-HASHKAA>000000000000000000000000000000</KOD-MASLUL-HASHKAA>
+                <SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>0.00</SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>
+              </PerutMasluleiHashkaa>
+              <NetuneiGvia>
+                <SHEM-MESHALEM>מעסיק לדוגמה בעמ</SHEM-MESHALEM>
+                <SUG-TEUDA-MESHALEM>1</SUG-TEUDA-MESHALEM>
+                <MISPAR-ZIHUY-MESHALEM>510000099</MISPAR-ZIHUY-MESHALEM>
+                <KOD-EMTZAEI-TASHLUM>1</KOD-EMTZAEI-TASHLUM>
+                <TADIRUT-TASHLUM>4</TADIRUT-TASHLUM>
+                <CHODESH-YECHUS>1</CHODESH-YECHUS>
+                <YOM-GVIYA-BECHODESH>1</YOM-GVIYA-BECHODESH>
+                <OFEN-HATZMADAT-GVIA>1</OFEN-HATZMADAT-GVIA>
+                <ACHUZ-TAT-SHNATIYOT xsi:nil="true"/>
+              </NetuneiGvia>
+              <PirteiHafkadaAchrona>
+                <PerutPirteiHafkadaAchrona>
+                  <TAARICH-HAFKADA-ACHARON>202610</TAARICH-HAFKADA-ACHARON>
+                  <TOTAL-HAFKADA>4200.00</TOTAL-HAFKADA>
+                  <HAFKADA-LEHISCHON-A xsi:nil="true"/>
+                  <HAFKADA-LEHISCHON-B xsi:nil="true"/>
+                  <TAARICH-ERECH-HAFKADA>20261031</TAARICH-ERECH-HAFKADA>
+                  <SUG-HAFKADA>1</SUG-HAFKADA>
+                  <TOTAL-HAFKADA-ACHRONA>4200.00</TOTAL-HAFKADA-ACHRONA>
+                </PerutPirteiHafkadaAchrona>
+              </PirteiHafkadaAchrona>
+              <ChovotPigurim>
+                <ChovPigur>
+                  <KAYAM-CHOV-O-PIGUR>2</KAYAM-CHOV-O-PIGUR>
+                  <TAARICH-TECHILAT-PIGUR xsi:nil="true"/>
+                  <TAARICH-TECHILAT-PIGUR-NOCHECHI xsi:nil="true"/>
+                  <MISPAR-CHODSHEI-PIGUR xsi:nil="true"/>
+                  <SUG-HOV xsi:nil="true"/>
+                  <TOTAL-CHOVOT-O-PIGURIM xsi:nil="true"/>
+                  <KSAFIM-LO-MESHUYACHIM-MAASIK xsi:nil="true"/>
+                </ChovPigur>
+              </ChovotPigurim>
+              <PerutHotzaot>
+                <HotzaotBafoalLehodeshDivoach>
+                  <SHEUR-DMEI-NIHUL-HAFKADA>0.00</SHEUR-DMEI-NIHUL-HAFKADA>
+                  <TOTAL-DMEI-NIHUL-HAFKADA>0.00</TOTAL-DMEI-NIHUL-HAFKADA>
+                  <SHEUR-DMEI-NIHUL-TZVIRA>0.0000</SHEUR-DMEI-NIHUL-TZVIRA>
+                  <TOTAL-DMEI-NIHUL-TZVIRA>0.00</TOTAL-DMEI-NIHUL-TZVIRA>
+                  <SACH-DMEI-NIHUL-ACHERIM>0.00</SACH-DMEI-NIHUL-ACHERIM>
+                  <HOTZOT-NIHUL-ASHKAOT xsi:nil="true"/>
+                  <TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>0.00</TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>
+                  <DEMI-AAVARAT-MASLOL xsi:nil="true"/>
+                  <DMEI-NIUL-MENAEL-TIKIM xsi:nil="true"/>
+                  <MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>
+                  <MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>
+                  <OFEN-GEVIAT-DMEI-BITUACH xsi:nil="true"/>
+                  <SACH-DMEI-BITUAH-SHENIGBOO xsi:nil="true"/>
+                </HotzaotBafoalLehodeshDivoach>
+                <MivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>1</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>0.10</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>2</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>1.49</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                </MivneDmeiNihul>
+              </PerutHotzaot>
+              <BlockItrot>
+                <Yitrot>
+                  <TAARICH-ERECH-TZVIROT>20261031</TAARICH-ERECH-TZVIROT>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>1</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>100000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>100000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>2</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>100000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>100000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>3</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>110000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>110000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>1</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>100000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>2</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>100000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>3</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>110000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <NesilutTag>
+                    <MOED-NEZILUT-TAGMULIM xsi:nil="true"/>
+                    <YITRAT-KASPEY-TAGMULIM xsi:nil="true"/>
+                  </NesilutTag>
+                  <YitrotShonot>
+                    <TZVIRAT-PITZUIM-PTURIM-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEKITZBA-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-KITZBA xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-ZECHUYOT xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>0.00</TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>
+                    <ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>0.00</ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>
+                    <ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>0.00</ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>
+                    <ERECH-PIDION-PITZUIM-MAAVIDIM-KODMIM-RETZEF-ZEHUYUT xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEHON-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <YITRAT-PITZUIM-LELO-HITCHASHBENOT xsi:nil="true"/>
+                    <KAYAM-RETZEF-PITZUIM-KITZBA>3</KAYAM-RETZEF-PITZUIM-KITZBA>
+                    <KAYAM-RETZEF-ZECHUYOT-PITZUIM>3</KAYAM-RETZEF-ZECHUYOT-PITZUIM>
+                  </YitrotShonot>
+                </Yitrot>
+              </BlockItrot>
+            </PirteiTaktziv>
+            <PerutMeyupeKoach>
+              <KAYAM-MEYUPE-KOACH>2</KAYAM-MEYUPE-KOACH>
+              <SUG-ZIHUY xsi:nil="true"/>
+              <MEYOPE-ZIHUY xsi:nil="true"/>
+              <HARSHAA-LEBITZUAE-PEULA xsi:nil="true"/>
+              <MISPAR-ZIHUY xsi:nil="true"/>
+              <TAARICH-MINUY-SOCHEN xsi:nil="true"/>
+              <SHEM-MEYUPE-KOACH xsi:nil="true"/>
+              <TAARICH-TOM-TOKEF-YEPUI-KOACH xsi:nil="true"/>
+            </PerutMeyupeKoach>
+            <Kisuim>
+              <ZihuiKisui>
+                <MISPAR-KISUI-BE-YATZRAN>000000000000000000000000000000</MISPAR-KISUI-BE-YATZRAN>
+                <SHEM-KISUI-YATZRAN>מסלול ביטוח כללי</SHEM-KISUI-YATZRAN>
+                <SUG-KISUI-ETZEL-YATZRAN>1</SUG-KISUI-ETZEL-YATZRAN>
+                <MISPAR-POLISA-O-HESHBON-NEGDI xsi:nil="true"/>
+                <PirteiMevutach>
+                  <SUG-TEUDA>1</SUG-TEUDA>
+                  <MISPAR-ZIHUY-LAKOACH></MISPAR-ZIHUY-LAKOACH>
+                </PirteiMevutach>
+                <PirteiTosafot>
+                  <TOSEFET-TAARIF>2</TOSEFET-TAARIF>
+                  <KOD-SUG-TOSEFET xsi:nil="true"/>
+                  <SHEUR-TOSEFET xsi:nil="true"/>
+                  <PROMIL-TOSEFET xsi:nil="true"/>
+                  <TAARICH-TOM-TOSEFET xsi:nil="true"/>
+                </PirteiTosafot>
+                <Mutav>
+                  <SUG-ZIHUY-MUTAV xsi:nil="true"/>
+                  <KOD-ZIHUY-MUTAV xsi:nil="true"/>
+                  <MISPAR-ZIHUY-MUTAV xsi:nil="true"/>
+                  <SHEM-PRATI-MUTAV xsi:nil="true"/>
+                  <SHEM-MISHPACHA-MUTAV xsi:nil="true"/>
+                  <TAARICH-LEIDA-MUTAV xsi:nil="true"/>
+                  <SUG-ZIKA xsi:nil="true"/>
+                  <ACHUZ-MUTAV xsi:nil="true"/>
+                  <HAGDARAT-MUTAV xsi:nil="true"/>
+                  <MAHUT-MUTAV xsi:nil="true"/>
+                </Mutav>
+                <KisuiBKerenPensia>
+                  <ALUT-KISUI-NECHUT>85.00</ALUT-KISUI-NECHUT>
+                  <ALUT-KISUI-PNS-SHRM-NECHE>0.00</ALUT-KISUI-PNS-SHRM-NECHE>
+                  <SHEUR-KISUY-NECHUT>75.00</SHEUR-KISUY-NECHUT>
+                  <SACHAR-KOVEA-LE-NECHUT-VE-SHEERIM>12000.00</SACHAR-KOVEA-LE-NECHUT-VE-SHEERIM>
+                  <TAARICH-MASKORET-NECHUT-VE-SHEERIM>20261031</TAARICH-MASKORET-NECHUT-VE-SHEERIM>
+                  <SUG-VITOR-SHAERIM>0</SUG-VITOR-SHAERIM>
+                  <SACH-PENSIAT-NECHUT>9000.00</SACH-PENSIAT-NECHUT>
+                  <NECHUT-MITPATAHAT>2</NECHUT-MITPATAHAT>
+                  <VITUR-KISUY-BITUCHI>2</VITUR-KISUY-BITUCHI>
+                  <ALUT-KISUY-SHEERIM>60.00</ALUT-KISUY-SHEERIM>
+                  <SHIUR-KISUY-YATOM>30.00</SHIUR-KISUY-YATOM>
+                  <KITZBAT-SHEERIM-LEALMAN-O-ALMANA>7200.00</KITZBAT-SHEERIM-LEALMAN-O-ALMANA>
+                  <KITZBAT-SHEERIM-LEYATOM>0.00</KITZBAT-SHEERIM-LEYATOM>
+                  <KITZBAT-SHEERIM-LEHORE-NITMACH>0.00</KITZBAT-SHEERIM-LEHORE-NITMACH>
+                  <TAARICH-VITOR-SHEERIM xsi:nil="true"/>
+                  <TAARICH-CIUM-VITOR-SEERIM xsi:nil="true"/>
+                  <SHIUR-KISUY-ALMAN-O-ALMANA>60.00</SHIUR-KISUY-ALMAN-O-ALMANA>
+                  <SHIUR-KISUY-HORE-NITMACH>0.00</SHIUR-KISUY-HORE-NITMACH>
+                  <GIL-PRISHA-LEPENSIYAT-ZIKNA>67.00</GIL-PRISHA-LEPENSIYAT-ZIKNA>
+                  <MISPAR-HODSHEI-HAVERUT-BEKEREN-HAPENSIYA>120</MISPAR-HODSHEI-HAVERUT-BEKEREN-HAPENSIYA>
+                  <MISPAR-HODSHEI-HAVERUT-MITZ-BEKEREN-HAPENSIYA xsi:nil="true"/>
+                  <MENAT-PENSIA-TZVURA xsi:nil="true"/>
+                  <AHUZ-PENSIYA-TZVURA xsi:nil="true"/>
+                  <TAARICH-TCHILAT-HAVERUT>20120301</TAARICH-TCHILAT-HAVERUT>
+                  <TAARICH-ERECH-LANENTUNIM>20261031</TAARICH-ERECH-LANENTUNIM>
+                  <HATAVA-BITUCHIT>2</HATAVA-BITUCHIT>
+                </KisuiBKerenPensia>
+              </ZihuiKisui>
+            </Kisuim>
+          </HeshbonOPolisa>
+        </HeshbonotOPolisot>
+      </Mutzar>
+      <Mutzar>
+        <YeshutNimaansofi>
+          <KOD-NIMAAN>3</KOD-NIMAAN>
+          <SUG-MEZAHE-NIMAAN>12</SUG-MEZAHE-NIMAAN>
+          <MISPAR-ZIHUI-NIMAAN>70012345</MISPAR-ZIHUI-NIMAAN>
+          <MISPAR-ZIHUI-ETZEL-YATZRAN-NIMAAN xsi:nil="true"/>
+        </YeshutNimaansofi>
+        <NetuneiMutzar>
+          <KOD-MEZAHE-YATZRAN>510000033</KOD-MEZAHE-YATZRAN>
+          <KOD-MEZAHE-METAFEL xsi:nil="true"/>
+          <SUG-MUTZAR>2</SUG-MUTZAR>
+          <SHEM-KOVETZ-MEKORI xsi:nil="true"/>
+          <MISPAR-SHURA-MEKORI xsi:nil="true"/>
+          <RESERVA-MISLAKA xsi:nil="true"/>
+          <MISPAR-MISLAKA xsi:nil="true"/>
+          <STATUS-RESHOMA>1</STATUS-RESHOMA>
+          <MISPAR-SHORA xsi:nil="true"/>
+          <TOTAL-ZEHUT-PER-MONTH xsi:nil="true"/>
+          <TOTAL-MUTZARIM-PER-MONTH xsi:nil="true"/>
+          <YeshutMaasik>
+            <MPR-MAASIK-BE-YATZRAN>E-0001</MPR-MAASIK-BE-YATZRAN>
+            <SUG-MEZAHE-MAASIK>1</SUG-MEZAHE-MAASIK>
+            <MISPAR-MEZAHE-MAASIK>510000099</MISPAR-MEZAHE-MAASIK>
+            <MISPAR-TIK-NIKUIIM xsi:nil="true"/>
+            <SHEM-MAASIK>מעסיק לדוגמה בעמ</SHEM-MAASIK>
+            <ERETZ xsi:nil="true"/>
+            <SHEM-YISHUV>עיר לדוגמה</SHEM-YISHUV>
+            <SEMEL-YESHUV xsi:nil="true"/>
+            <SHEM-RECHOV xsi:nil="true"/>
+            <MISPAR-BAIT xsi:nil="true"/>
+            <MISPAR-KNISA xsi:nil="true"/>
+            <MISPAR-DIRA xsi:nil="true"/>
+            <MIKUD xsi:nil="true"/>
+            <TA-DOAR xsi:nil="true"/>
+            <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+            <MISPAR-SHLUCHA xsi:nil="true"/>
+            <MISPAR-CELLULARI xsi:nil="true"/>
+            <MISPAR-FAX xsi:nil="true"/>
+            <E-MAIL xsi:nil="true"/>
+            <HEAROT xsi:nil="true"/>
+          </YeshutMaasik>
+          <YeshutLakoach>
+            <SUG-MEZAHE-LAKOACH>1</SUG-MEZAHE-LAKOACH>
+            <MISPAR-ZIHUY-LAKOACH>200000024</MISPAR-ZIHUY-LAKOACH>
+            <SHEM-PRATI>יואב</SHEM-PRATI>
+            <SHEM-MISHPACHA-KODEM xsi:nil="true"/>
+            <SHEM-MISHPACHA>דוגמה</SHEM-MISHPACHA>
+            <MIN>1</MIN>
+            <TAARICH-LEYDA>19781102</TAARICH-LEYDA>
+            <PTIRA>2</PTIRA>
+            <TAARICH-PTIRA xsi:nil="true"/>
+            <MATZAV-MISHPACHTI>3</MATZAV-MISHPACHTI>
+            <ERETZ>ישראל</ERETZ>
+            <SHEM-YISHUV>כפר בדיקות</SHEM-YISHUV>
+            <SEMEL-YESHUV xsi:nil="true"/>
+            <SHEM-RECHOV>שדרות הניסוי</SHEM-RECHOV>
+            <MISPAR-BAIT>80</MISPAR-BAIT>
+            <MISPAR-KNISA xsi:nil="true"/>
+            <MISPAR-DIRA>22</MISPAR-DIRA>
+            <MIKUD>1084960</MIKUD>
+            <TA-DOAR xsi:nil="true"/>
+            <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+            <MISPAR-SHLUCHA xsi:nil="true"/>
+            <MISPAR-CELLULARI>052-5550102</MISPAR-CELLULARI>
+            <MISPAR-FAX xsi:nil="true"/>
+            <E-MAIL>yoav.dugma@example.test</E-MAIL>
+            <HEAROT xsi:nil="true"/>
+            <MISPAR-YELADIM>1</MISPAR-YELADIM>
+          </YeshutLakoach>
+        </NetuneiMutzar>
+        <HeshbonotOPolisot>
+          <HeshbonOPolisa>
+            <ASMACHTA-MEKORIT xsi:nil="true"/>
+            <MISPAR-POLISA-O-HESHBON>BR-900002</MISPAR-POLISA-O-HESHBON>
+            <SHEM-TOCHNIT>פנסיה מקיפה לדוגמה</SHEM-TOCHNIT>
+            <KIDOD-ACHID>000000000000000000000000000000</KIDOD-ACHID>
+            <MPR-MEFITZ-BE-YATZRAN>D-42</MPR-MEFITZ-BE-YATZRAN>
+            <TAARICH-NECHONUT>20261031</TAARICH-NECHONUT>
+            <TAARICH-HITZTARFUT-MUTZAR>20160701</TAARICH-HITZTARFUT-MUTZAR>
+            <TAARICH-HITZTARFUT-RISHON>20160701</TAARICH-HITZTARFUT-RISHON>
+            <SUG-KEREN-PENSIA>2</SUG-KEREN-PENSIA>
+            <PENSIA-VATIKA-O-HADASHA>2</PENSIA-VATIKA-O-HADASHA>
+            <TAARICH-IDKUN-STATUS>20261031</TAARICH-IDKUN-STATUS>
+            <STATUS-POLISA-O-CHESHBON>1</STATUS-POLISA-O-CHESHBON>
+            <MEVUTACH>1</MEVUTACH>
+            <TAARICH-TCHILA-RISK-ZMANI xsi:nil="true"/>
+            <TOM-TOKEF-RISK-ZMANI xsi:nil="true"/>
+            <SUG-POLISA xsi:nil="true"/>
+            <SUG-TOCHNIT-O-CHESHBON>1</SUG-TOCHNIT-O-CHESHBON>
+            <MADAD-BASIS xsi:nil="true"/>
+            <AZMADA-LEALVAHA xsi:nil="true"/>
+            <TAARICH-ACHRON-MOTAV-MUVET xsi:nil="true"/>
+            <KOLEL-ZAKAUT-AGACH>4</KOLEL-ZAKAUT-AGACH>
+            <SHIOR-AGACH-MEUADOT xsi:nil="true"/>
+            <TAARICH-CIUM-AVTACHT-TESOA xsi:nil="true"/>
+            <MISPAR-GIMLAOT xsi:nil="true"/>
+            <TIKUN-190>2</TIKUN-190>
+            <KAYAM-KISUY-HIZONI>2</KAYAM-KISUY-HIZONI>
+            <KISUY-ISHY-KVOZATI xsi:nil="true"/>
+            <NetuneiAmitOmevutach>
+              <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
+              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+            </NetuneiAmitOmevutach>
+            <NetuneiSheerim/>
+            <MaslulBituach>
+              <MASLUL-BITUACH-BAKEREN-PENSIA>000000000000000000000000000000</MASLUL-BITUACH-BAKEREN-PENSIA>
+              <SHEM-MASLUL-HABITUAH>מסלול ביטוח כללי</SHEM-MASLUL-HABITUAH>
+            </MaslulBituach>
+            <PerutShiabudIkul>
+              <HUTAL-SHIABUD>2</HUTAL-SHIABUD>
+              <HUTAL-IKUL>2</HUTAL-IKUL>
+            </PerutShiabudIkul>
+            <Halvaa>
+              <YESH-HALVAA-BAMUTZAR>2</YESH-HALVAA-BAMUTZAR>
+              <RAMAT-HALVAA xsi:nil="true"/>
+              <MISDAR-SIDURI-SHEL-HAHALVAA xsi:nil="true"/>
+              <SCHUM-HALVAA xsi:nil="true"/>
+              <TAARICH-KABALAT-HALVAA xsi:nil="true"/>
+              <TAARICH-SIYUM-HALVAA xsi:nil="true"/>
+              <YITRAT-HALVAA xsi:nil="true"/>
+              <TKUFAT-HALVAA xsi:nil="true"/>
+              <RIBIT xsi:nil="true"/>
+              <SUG-RIBIT xsi:nil="true"/>
+              <SUG-HATZNMADA xsi:nil="true"/>
+              <TADIRUT-HECHZER-HALVAA xsi:nil="true"/>
+              <SUG-HECHZER xsi:nil="true"/>
+              <SCHUM-HECHZER-TKUFATI xsi:nil="true"/>
+            </Halvaa>
+            <PirteyTvia>
+              <YESH-TVIA>2</YESH-TVIA>
+              <MISPAR-TVIA-BE-YATZRAN xsi:nil="true"/>
+              <MISPAR-KISUI-BE-YATZRAN xsi:nil="true"/>
+              <SHEM-KISUI-BE-YATZRAN xsi:nil="true"/>
+              <SUG-HATVIAA xsi:nil="true"/>
+              <OFEN-TASHLUM xsi:nil="true"/>
+              <KOD-STATUS-TVIAA xsi:nil="true"/>
+              <TAARICH-STATUS-TVIA xsi:nil="true"/>
+              <TAARICH-TECHILAT-TASHLUM xsi:nil="true"/>
+              <ACHUZ-MEUSHAR-O-K-A-SHICHRUR xsi:nil="true"/>
+              <SCHUM-TVIA-MEUSHAR xsi:nil="true"/>
+              <ACHUZ-NECHUT xsi:nil="true"/>
+            </PirteyTvia>
+            <YitraLefiGilPrisha>
+              <GIL-PRISHA>67.00</GIL-PRISHA>
+              <TOTAL-CHISACHON-MITZTABER-TZAFUY>0.00</TOTAL-CHISACHON-MITZTABER-TZAFUY>
+              <TZVIRAT-CHISACHON-CHAZUYA-LELO-PREMIYOT>0.00</TZVIRAT-CHISACHON-CHAZUYA-LELO-PREMIYOT>
+              <MEKADEM-MOVTACH-LEPRISHA xsi:nil="true"/>
+              <MEKADEM-HAVTACHST-TOCHELET xsi:nil="true"/>
+              <MEKADEM-HAVTACHST-TOCHELETPRISHA xsi:nil="true"/>
+              <SHEM-MASLOL xsi:nil="true"/>
+              <MEKADEM-HAVTACHAT-TSUA xsi:nil="true"/>
+              <MEKADEM-HAVTACHAT-TSUATKUFA xsi:nil="true"/>
+              <TKUFAT-HAGBALA-BESHANIM xsi:nil="true"/>
+              <TOCHELET-MASHPIA-KITZBA xsi:nil="true"/>
+              <TSUA-MASHPIA-KITZBA xsi:nil="true"/>
+              <SHEUR-PNS-ZIKNA-TZFUYA xsi:nil="true"/>
+              <Kupot>
+                <Kupa>
+                  <SUG-KUPA>1</SUG-KUPA>
+                  <SCHUM-KITZVAT-ZIKNA>0.00</SCHUM-KITZVAT-ZIKNA>
+                  <KITZVAT-HODSHIT-TZFUYA>0.00</KITZVAT-HODSHIT-TZFUYA>
+                  <ACHUZ-TSUA-BATACHAZIT>0.00</ACHUZ-TSUA-BATACHAZIT>
+                  <TOTAL-ITRA-TZFUYA-MECHUSHAV-LEHON-IM-PREMIOT xsi:nil="true"/>
+                  <TZVIRAT-CHISACHON-TZFUYA-LEHON-LELO-PREMIYOT xsi:nil="true"/>
+                  <TOTAL-SCHUM-MTZBR-TZAFUY-LEGIL-PRISHA-MECHUSHAV-LEKITZBA-IM-PREMIYOT>0.00</TOTAL-SCHUM-MTZBR-TZAFUY-LEGIL-PRISHA-MECHUSHAV-LEKITZBA-IM-PREMIYOT>
+                  <TOTAL-SCHUM-MITZVTABER-TZFUY-LEGIL-PRISHA-MECHUSHAV-HAMEYOAD-LEKITZBA-LELO-PREMIYOT>0.00</TOTAL-SCHUM-MITZVTABER-TZFUY-LEGIL-PRISHA-MECHUSHAV-HAMEYOAD-LEKITZBA-LELO-PREMIYOT>
+                </Kupa>
+              </Kupot>
+            </YitraLefiGilPrisha>
+            <Tsua>
+              <SHEUR-TSUA-NETO>0.00</SHEUR-TSUA-NETO>
+              <SHEUR-TSUA-BRUTO-CHS-1 xsi:nil="true"/>
+              <SHEUR-TSUA-MOVTACHAT-MEYOADOT xsi:nil="true"/>
+              <REVACH-HEFSED-BENIKOI-HOZAHOT xsi:nil="true"/>
+              <SIMAN-REVACH-HEFSED xsi:nil="true"/>
+              <ACHUZ-TSUA-BRUTO-CHS-2 xsi:nil="true"/>
+              <ACHUZ-TSUA-MUVTAHT xsi:nil="true"/>
+            </Tsua>
+            <PirteiTaktziv>
+              <PirteiOved>
+                <SUG-TOCHNIT-O-CHESHBON>1</SUG-TOCHNIT-O-CHESHBON>
+                <MPR-MAASIK-BE-YATZRAN>E-0001</MPR-MAASIK-BE-YATZRAN>
+                <STATUS-MAASIK>1</STATUS-MAASIK>
+                <SUG-BAAL-HAPOLISA-SHE-EINO-HAMEVUTACH xsi:nil="true"/>
+                <MISPAR-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+                <SHEM-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+              </PirteiOved>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>1</SUG-HAMAFKID>
+                <SUG-HAFRASHA>2</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.00</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>2</SUG-HAMAFKID>
+                <SUG-HAFRASHA>3</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.50</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutMasluleiHashkaa>
+                <KOD-SUG-MASLUL>1</KOD-SUG-MASLUL>
+                <KOD-SUG-HAFRASHA>2</KOD-SUG-HAFRASHA>
+                <ACHUZ-HAFKADA-LEHASHKAA>100.00</ACHUZ-HAFKADA-LEHASHKAA>
+                <SCHUM-TZVIRA-BAMASLUL>110000.00</SCHUM-TZVIRA-BAMASLUL>
+                <SHEM-MASLUL-HASHKAA>מסלול לבני 50 עד 60</SHEM-MASLUL-HASHKAA>
+                <SHEUR-DMEI-NIHUL-HAFKADA xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HAFKADA-MIVNE xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON-MIVNE xsi:nil="true"/>
+                <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                <TSUA-NETO xsi:nil="true"/>
+                <KOD-MASLUL-HASHKAA>000000000000000000000000000000</KOD-MASLUL-HASHKAA>
+                <SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>0.00</SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>
+              </PerutMasluleiHashkaa>
+              <NetuneiGvia>
+                <SHEM-MESHALEM>מעסיק לדוגמה בעמ</SHEM-MESHALEM>
+                <SUG-TEUDA-MESHALEM>1</SUG-TEUDA-MESHALEM>
+                <MISPAR-ZIHUY-MESHALEM>510000099</MISPAR-ZIHUY-MESHALEM>
+                <KOD-EMTZAEI-TASHLUM>1</KOD-EMTZAEI-TASHLUM>
+                <TADIRUT-TASHLUM>4</TADIRUT-TASHLUM>
+                <CHODESH-YECHUS>1</CHODESH-YECHUS>
+                <YOM-GVIYA-BECHODESH>1</YOM-GVIYA-BECHODESH>
+                <OFEN-HATZMADAT-GVIA>1</OFEN-HATZMADAT-GVIA>
+                <ACHUZ-TAT-SHNATIYOT xsi:nil="true"/>
+              </NetuneiGvia>
+              <PirteiHafkadaAchrona>
+                <PerutPirteiHafkadaAchrona>
+                  <TAARICH-HAFKADA-ACHARON>202610</TAARICH-HAFKADA-ACHARON>
+                  <TOTAL-HAFKADA>3000.00</TOTAL-HAFKADA>
+                  <HAFKADA-LEHISCHON-A xsi:nil="true"/>
+                  <HAFKADA-LEHISCHON-B xsi:nil="true"/>
+                  <TAARICH-ERECH-HAFKADA>20261031</TAARICH-ERECH-HAFKADA>
+                  <SUG-HAFKADA>1</SUG-HAFKADA>
+                  <TOTAL-HAFKADA-ACHRONA>3000.00</TOTAL-HAFKADA-ACHRONA>
+                </PerutPirteiHafkadaAchrona>
+              </PirteiHafkadaAchrona>
+              <ChovotPigurim>
+                <ChovPigur>
+                  <KAYAM-CHOV-O-PIGUR>2</KAYAM-CHOV-O-PIGUR>
+                  <TAARICH-TECHILAT-PIGUR xsi:nil="true"/>
+                  <TAARICH-TECHILAT-PIGUR-NOCHECHI xsi:nil="true"/>
+                  <MISPAR-CHODSHEI-PIGUR xsi:nil="true"/>
+                  <SUG-HOV xsi:nil="true"/>
+                  <TOTAL-CHOVOT-O-PIGURIM xsi:nil="true"/>
+                  <KSAFIM-LO-MESHUYACHIM-MAASIK xsi:nil="true"/>
+                </ChovPigur>
+              </ChovotPigurim>
+              <PerutHotzaot>
+                <HotzaotBafoalLehodeshDivoach>
+                  <SHEUR-DMEI-NIHUL-HAFKADA>0.00</SHEUR-DMEI-NIHUL-HAFKADA>
+                  <TOTAL-DMEI-NIHUL-HAFKADA>0.00</TOTAL-DMEI-NIHUL-HAFKADA>
+                  <SHEUR-DMEI-NIHUL-TZVIRA>0.0000</SHEUR-DMEI-NIHUL-TZVIRA>
+                  <TOTAL-DMEI-NIHUL-TZVIRA>0.00</TOTAL-DMEI-NIHUL-TZVIRA>
+                  <SACH-DMEI-NIHUL-ACHERIM>0.00</SACH-DMEI-NIHUL-ACHERIM>
+                  <HOTZOT-NIHUL-ASHKAOT xsi:nil="true"/>
+                  <TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>0.00</TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>
+                  <DEMI-AAVARAT-MASLOL xsi:nil="true"/>
+                  <DMEI-NIUL-MENAEL-TIKIM xsi:nil="true"/>
+                  <MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>
+                  <MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>
+                  <OFEN-GEVIAT-DMEI-BITUACH xsi:nil="true"/>
+                  <SACH-DMEI-BITUAH-SHENIGBOO xsi:nil="true"/>
+                </HotzaotBafoalLehodeshDivoach>
+                <MivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>1</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>0.20</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>2</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>2.00</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                </MivneDmeiNihul>
+              </PerutHotzaot>
+              <BlockItrot>
+                <Yitrot>
+                  <TAARICH-ERECH-TZVIROT>20261031</TAARICH-ERECH-TZVIROT>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>2</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>50000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>50000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>3</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>60000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>60000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>2</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>50000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>3</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>60000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <NesilutTag>
+                    <MOED-NEZILUT-TAGMULIM xsi:nil="true"/>
+                    <YITRAT-KASPEY-TAGMULIM xsi:nil="true"/>
+                  </NesilutTag>
+                  <YitrotShonot>
+                    <TZVIRAT-PITZUIM-PTURIM-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEKITZBA-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-KITZBA xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-ZECHUYOT xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>0.00</TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>
+                    <ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>0.00</ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>
+                    <ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>0.00</ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>
+                    <ERECH-PIDION-PITZUIM-MAAVIDIM-KODMIM-RETZEF-ZEHUYUT xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEHON-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <YITRAT-PITZUIM-LELO-HITCHASHBENOT xsi:nil="true"/>
+                    <KAYAM-RETZEF-PITZUIM-KITZBA>3</KAYAM-RETZEF-PITZUIM-KITZBA>
+                    <KAYAM-RETZEF-ZECHUYOT-PITZUIM>3</KAYAM-RETZEF-ZECHUYOT-PITZUIM>
+                  </YitrotShonot>
+                </Yitrot>
+              </BlockItrot>
+            </PirteiTaktziv>
+            <PirteiTaktziv>
+              <PirteiOved>
+                <SUG-TOCHNIT-O-CHESHBON>1</SUG-TOCHNIT-O-CHESHBON>
+                <MPR-MAASIK-BE-YATZRAN>E-0001</MPR-MAASIK-BE-YATZRAN>
+                <STATUS-MAASIK>2</STATUS-MAASIK>
+                <SUG-BAAL-HAPOLISA-SHE-EINO-HAMEVUTACH xsi:nil="true"/>
+                <MISPAR-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+                <SHEM-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+              </PirteiOved>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>1</SUG-HAMAFKID>
+                <SUG-HAFRASHA>2</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.00</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>2</SUG-HAMAFKID>
+                <SUG-HAFRASHA>3</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.50</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutMasluleiHashkaa>
+                <KOD-SUG-MASLUL>1</KOD-SUG-MASLUL>
+                <KOD-SUG-HAFRASHA>2</KOD-SUG-HAFRASHA>
+                <ACHUZ-HAFKADA-LEHASHKAA>100.00</ACHUZ-HAFKADA-LEHASHKAA>
+                <SCHUM-TZVIRA-BAMASLUL>40000.00</SCHUM-TZVIRA-BAMASLUL>
+                <SHEM-MASLUL-HASHKAA>מסלול לבני 50 עד 60</SHEM-MASLUL-HASHKAA>
+                <SHEUR-DMEI-NIHUL-HAFKADA xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HAFKADA-MIVNE xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON-MIVNE xsi:nil="true"/>
+                <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                <TSUA-NETO xsi:nil="true"/>
+                <KOD-MASLUL-HASHKAA>000000000000000000000000000000</KOD-MASLUL-HASHKAA>
+                <SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>0.00</SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>
+              </PerutMasluleiHashkaa>
+              <NetuneiGvia>
+                <SHEM-MESHALEM>מעסיק לדוגמה בעמ</SHEM-MESHALEM>
+                <SUG-TEUDA-MESHALEM>1</SUG-TEUDA-MESHALEM>
+                <MISPAR-ZIHUY-MESHALEM>510000099</MISPAR-ZIHUY-MESHALEM>
+                <KOD-EMTZAEI-TASHLUM>1</KOD-EMTZAEI-TASHLUM>
+                <TADIRUT-TASHLUM>4</TADIRUT-TASHLUM>
+                <CHODESH-YECHUS>1</CHODESH-YECHUS>
+                <YOM-GVIYA-BECHODESH>1</YOM-GVIYA-BECHODESH>
+                <OFEN-HATZMADAT-GVIA>1</OFEN-HATZMADAT-GVIA>
+                <ACHUZ-TAT-SHNATIYOT xsi:nil="true"/>
+              </NetuneiGvia>
+              <PirteiHafkadaAchrona>
+                <PerutPirteiHafkadaAchrona>
+                  <TAARICH-HAFKADA-ACHARON>202001</TAARICH-HAFKADA-ACHARON>
+                  <TOTAL-HAFKADA>1800.00</TOTAL-HAFKADA>
+                  <HAFKADA-LEHISCHON-A xsi:nil="true"/>
+                  <HAFKADA-LEHISCHON-B xsi:nil="true"/>
+                  <TAARICH-ERECH-HAFKADA>20261031</TAARICH-ERECH-HAFKADA>
+                  <SUG-HAFKADA>1</SUG-HAFKADA>
+                  <TOTAL-HAFKADA-ACHRONA>1800.00</TOTAL-HAFKADA-ACHRONA>
+                </PerutPirteiHafkadaAchrona>
+              </PirteiHafkadaAchrona>
+              <ChovotPigurim>
+                <ChovPigur>
+                  <KAYAM-CHOV-O-PIGUR>2</KAYAM-CHOV-O-PIGUR>
+                  <TAARICH-TECHILAT-PIGUR xsi:nil="true"/>
+                  <TAARICH-TECHILAT-PIGUR-NOCHECHI xsi:nil="true"/>
+                  <MISPAR-CHODSHEI-PIGUR xsi:nil="true"/>
+                  <SUG-HOV xsi:nil="true"/>
+                  <TOTAL-CHOVOT-O-PIGURIM xsi:nil="true"/>
+                  <KSAFIM-LO-MESHUYACHIM-MAASIK xsi:nil="true"/>
+                </ChovPigur>
+              </ChovotPigurim>
+              <PerutHotzaot>
+                <HotzaotBafoalLehodeshDivoach>
+                  <SHEUR-DMEI-NIHUL-HAFKADA>0.00</SHEUR-DMEI-NIHUL-HAFKADA>
+                  <TOTAL-DMEI-NIHUL-HAFKADA>0.00</TOTAL-DMEI-NIHUL-HAFKADA>
+                  <SHEUR-DMEI-NIHUL-TZVIRA>0.0000</SHEUR-DMEI-NIHUL-TZVIRA>
+                  <TOTAL-DMEI-NIHUL-TZVIRA>0.00</TOTAL-DMEI-NIHUL-TZVIRA>
+                  <SACH-DMEI-NIHUL-ACHERIM>0.00</SACH-DMEI-NIHUL-ACHERIM>
+                  <HOTZOT-NIHUL-ASHKAOT xsi:nil="true"/>
+                  <TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>0.00</TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>
+                  <DEMI-AAVARAT-MASLOL xsi:nil="true"/>
+                  <DMEI-NIUL-MENAEL-TIKIM xsi:nil="true"/>
+                  <MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>
+                  <MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>
+                  <OFEN-GEVIAT-DMEI-BITUACH xsi:nil="true"/>
+                  <SACH-DMEI-BITUAH-SHENIGBOO xsi:nil="true"/>
+                </HotzaotBafoalLehodeshDivoach>
+                <MivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>1</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>0.22</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>2</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>2.50</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                </MivneDmeiNihul>
+              </PerutHotzaot>
+              <BlockItrot>
+                <Yitrot>
+                  <TAARICH-ERECH-TZVIROT>20261031</TAARICH-ERECH-TZVIROT>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>1</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>40000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>40000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>1</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>40000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <NesilutTag>
+                    <MOED-NEZILUT-TAGMULIM xsi:nil="true"/>
+                    <YITRAT-KASPEY-TAGMULIM xsi:nil="true"/>
+                  </NesilutTag>
+                  <YitrotShonot>
+                    <TZVIRAT-PITZUIM-PTURIM-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEKITZBA-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-KITZBA xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-ZECHUYOT xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>0.00</TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>
+                    <ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>0.00</ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>
+                    <ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>0.00</ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>
+                    <ERECH-PIDION-PITZUIM-MAAVIDIM-KODMIM-RETZEF-ZEHUYUT xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEHON-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <YITRAT-PITZUIM-LELO-HITCHASHBENOT xsi:nil="true"/>
+                    <KAYAM-RETZEF-PITZUIM-KITZBA>3</KAYAM-RETZEF-PITZUIM-KITZBA>
+                    <KAYAM-RETZEF-ZECHUYOT-PITZUIM>3</KAYAM-RETZEF-ZECHUYOT-PITZUIM>
+                  </YitrotShonot>
+                </Yitrot>
+              </BlockItrot>
+            </PirteiTaktziv>
+            <PerutMeyupeKoach>
+              <KAYAM-MEYUPE-KOACH>2</KAYAM-MEYUPE-KOACH>
+              <SUG-ZIHUY xsi:nil="true"/>
+              <MEYOPE-ZIHUY xsi:nil="true"/>
+              <HARSHAA-LEBITZUAE-PEULA xsi:nil="true"/>
+              <MISPAR-ZIHUY xsi:nil="true"/>
+              <TAARICH-MINUY-SOCHEN xsi:nil="true"/>
+              <SHEM-MEYUPE-KOACH xsi:nil="true"/>
+              <TAARICH-TOM-TOKEF-YEPUI-KOACH xsi:nil="true"/>
+            </PerutMeyupeKoach>
+            <Kisuim>
+              <ZihuiKisui>
+                <MISPAR-KISUI-BE-YATZRAN>000000000000000000000000000000</MISPAR-KISUI-BE-YATZRAN>
+                <SHEM-KISUI-YATZRAN>מסלול ביטוח כללי</SHEM-KISUI-YATZRAN>
+                <SUG-KISUI-ETZEL-YATZRAN>1</SUG-KISUI-ETZEL-YATZRAN>
+                <MISPAR-POLISA-O-HESHBON-NEGDI xsi:nil="true"/>
+                <PirteiMevutach>
+                  <SUG-TEUDA>1</SUG-TEUDA>
+                  <MISPAR-ZIHUY-LAKOACH></MISPAR-ZIHUY-LAKOACH>
+                </PirteiMevutach>
+                <PirteiTosafot>
+                  <TOSEFET-TAARIF>2</TOSEFET-TAARIF>
+                  <KOD-SUG-TOSEFET xsi:nil="true"/>
+                  <SHEUR-TOSEFET xsi:nil="true"/>
+                  <PROMIL-TOSEFET xsi:nil="true"/>
+                  <TAARICH-TOM-TOSEFET xsi:nil="true"/>
+                </PirteiTosafot>
+                <Mutav>
+                  <SUG-ZIHUY-MUTAV xsi:nil="true"/>
+                  <KOD-ZIHUY-MUTAV xsi:nil="true"/>
+                  <MISPAR-ZIHUY-MUTAV xsi:nil="true"/>
+                  <SHEM-PRATI-MUTAV xsi:nil="true"/>
+                  <SHEM-MISHPACHA-MUTAV xsi:nil="true"/>
+                  <TAARICH-LEIDA-MUTAV xsi:nil="true"/>
+                  <SUG-ZIKA xsi:nil="true"/>
+                  <ACHUZ-MUTAV xsi:nil="true"/>
+                  <HAGDARAT-MUTAV xsi:nil="true"/>
+                  <MAHUT-MUTAV xsi:nil="true"/>
+                </Mutav>
+                <KisuiBKerenPensia>
+                  <ALUT-KISUI-NECHUT>85.00</ALUT-KISUI-NECHUT>
+                  <ALUT-KISUI-PNS-SHRM-NECHE>0.00</ALUT-KISUI-PNS-SHRM-NECHE>
+                  <SHEUR-KISUY-NECHUT>75.00</SHEUR-KISUY-NECHUT>
+                  <SACHAR-KOVEA-LE-NECHUT-VE-SHEERIM>12000.00</SACHAR-KOVEA-LE-NECHUT-VE-SHEERIM>
+                  <TAARICH-MASKORET-NECHUT-VE-SHEERIM>20261031</TAARICH-MASKORET-NECHUT-VE-SHEERIM>
+                  <SUG-VITOR-SHAERIM>0</SUG-VITOR-SHAERIM>
+                  <SACH-PENSIAT-NECHUT>7500.00</SACH-PENSIAT-NECHUT>
+                  <NECHUT-MITPATAHAT>2</NECHUT-MITPATAHAT>
+                  <VITUR-KISUY-BITUCHI>2</VITUR-KISUY-BITUCHI>
+                  <ALUT-KISUY-SHEERIM>60.00</ALUT-KISUY-SHEERIM>
+                  <SHIUR-KISUY-YATOM>30.00</SHIUR-KISUY-YATOM>
+                  <KITZBAT-SHEERIM-LEALMAN-O-ALMANA>6000.00</KITZBAT-SHEERIM-LEALMAN-O-ALMANA>
+                  <KITZBAT-SHEERIM-LEYATOM>0.00</KITZBAT-SHEERIM-LEYATOM>
+                  <KITZBAT-SHEERIM-LEHORE-NITMACH>0.00</KITZBAT-SHEERIM-LEHORE-NITMACH>
+                  <TAARICH-VITOR-SHEERIM xsi:nil="true"/>
+                  <TAARICH-CIUM-VITOR-SEERIM xsi:nil="true"/>
+                  <SHIUR-KISUY-ALMAN-O-ALMANA>60.00</SHIUR-KISUY-ALMAN-O-ALMANA>
+                  <SHIUR-KISUY-HORE-NITMACH>0.00</SHIUR-KISUY-HORE-NITMACH>
+                  <GIL-PRISHA-LEPENSIYAT-ZIKNA>67.00</GIL-PRISHA-LEPENSIYAT-ZIKNA>
+                  <MISPAR-HODSHEI-HAVERUT-BEKEREN-HAPENSIYA>120</MISPAR-HODSHEI-HAVERUT-BEKEREN-HAPENSIYA>
+                  <MISPAR-HODSHEI-HAVERUT-MITZ-BEKEREN-HAPENSIYA xsi:nil="true"/>
+                  <MENAT-PENSIA-TZVURA xsi:nil="true"/>
+                  <AHUZ-PENSIYA-TZVURA xsi:nil="true"/>
+                  <TAARICH-TCHILAT-HAVERUT>20120301</TAARICH-TCHILAT-HAVERUT>
+                  <TAARICH-ERECH-LANENTUNIM>20261031</TAARICH-ERECH-LANENTUNIM>
+                  <HATAVA-BITUCHIT>2</HATAVA-BITUCHIT>
+                </KisuiBKerenPensia>
+              </ZihuiKisui>
+            </Kisuim>
+          </HeshbonOPolisa>
+        </HeshbonotOPolisot>
+      </Mutzar>
+    </Mutzarim>
+  </YeshutYatzran>
+  <YeshutYatzran>
+    <KOD-MEZAHE-YATZRAN>510000044</KOD-MEZAHE-YATZRAN>
+    <SHEM-YATZRAN>ארז קרנות פנסיה</SHEM-YATZRAN>
+    <MEZAHE-LAKOACH-MISLAKA xsi:nil="true"/>
+    <IshKesherYeshutYatzran>
+      <SHEM-PRATI>מוקד</SHEM-PRATI>
+      <SHEM-MISHPACHA>שירות</SHEM-MISHPACHA>
+      <ERETZ xsi:nil="true"/>
+      <SHEM-YISHUV xsi:nil="true"/>
+      <SEMEL-YESHUV xsi:nil="true"/>
+      <SHEM-RECHOV xsi:nil="true"/>
+      <MISPAR-BAIT xsi:nil="true"/>
+      <MISPAR-KNISA xsi:nil="true"/>
+      <MISPAR-DIRA xsi:nil="true"/>
+      <MIKUD xsi:nil="true"/>
+      <TA-DOAR xsi:nil="true"/>
+      <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+      <MISPAR-SHLUCHA xsi:nil="true"/>
+      <MISPAR-CELLULARI xsi:nil="true"/>
+      <MISPAR-FAX xsi:nil="true"/>
+      <E-MAIL xsi:nil="true"/>
+      <HEAROT xsi:nil="true"/>
+    </IshKesherYeshutYatzran>
+    <Mutzarim>
+      <Mutzar>
+        <NetuneiMutzar>
+          <KOD-MEZAHE-YATZRAN>510000044</KOD-MEZAHE-YATZRAN>
+          <KOD-MEZAHE-METAFEL xsi:nil="true"/>
+          <SUG-MUTZAR>2</SUG-MUTZAR>
+          <SHEM-KOVETZ-MEKORI xsi:nil="true"/>
+          <MISPAR-SHURA-MEKORI xsi:nil="true"/>
+          <RESERVA-MISLAKA xsi:nil="true"/>
+          <MISPAR-MISLAKA xsi:nil="true"/>
+          <STATUS-RESHOMA>1</STATUS-RESHOMA>
+          <MISPAR-SHORA xsi:nil="true"/>
+          <TOTAL-ZEHUT-PER-MONTH xsi:nil="true"/>
+          <TOTAL-MUTZARIM-PER-MONTH xsi:nil="true"/>
+          <YeshutMaasik>
+            <MPR-MAASIK-BE-YATZRAN>E-0001</MPR-MAASIK-BE-YATZRAN>
+            <SUG-MEZAHE-MAASIK>1</SUG-MEZAHE-MAASIK>
+            <MISPAR-MEZAHE-MAASIK>510000099</MISPAR-MEZAHE-MAASIK>
+            <MISPAR-TIK-NIKUIIM xsi:nil="true"/>
+            <SHEM-MAASIK>מעסיק לדוגמה בעמ</SHEM-MAASIK>
+            <ERETZ xsi:nil="true"/>
+            <SHEM-YISHUV>עיר לדוגמה</SHEM-YISHUV>
+            <SEMEL-YESHUV xsi:nil="true"/>
+            <SHEM-RECHOV xsi:nil="true"/>
+            <MISPAR-BAIT xsi:nil="true"/>
+            <MISPAR-KNISA xsi:nil="true"/>
+            <MISPAR-DIRA xsi:nil="true"/>
+            <MIKUD xsi:nil="true"/>
+            <TA-DOAR xsi:nil="true"/>
+            <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+            <MISPAR-SHLUCHA xsi:nil="true"/>
+            <MISPAR-CELLULARI xsi:nil="true"/>
+            <MISPAR-FAX xsi:nil="true"/>
+            <E-MAIL xsi:nil="true"/>
+            <HEAROT xsi:nil="true"/>
+          </YeshutMaasik>
+          <YeshutLakoach>
+            <SUG-MEZAHE-LAKOACH>1</SUG-MEZAHE-LAKOACH>
+            <MISPAR-ZIHUY-LAKOACH>030000038</MISPAR-ZIHUY-LAKOACH>
+            <SHEM-PRATI>מיכל</SHEM-PRATI>
+            <SHEM-MISHPACHA-KODEM xsi:nil="true"/>
+            <SHEM-MISHPACHA>ניסיון</SHEM-MISHPACHA>
+            <MIN>2</MIN>
+            <TAARICH-LEYDA>19620725</TAARICH-LEYDA>
+            <PTIRA>2</PTIRA>
+            <TAARICH-PTIRA xsi:nil="true"/>
+            <MATZAV-MISHPACHTI>4</MATZAV-MISHPACHTI>
+            <ERETZ>ישראל</ERETZ>
+            <SHEM-YISHUV>עיר לדוגמה</SHEM-YISHUV>
+            <SEMEL-YESHUV xsi:nil="true"/>
+            <SHEM-RECHOV>סמטת המבחן</SHEM-RECHOV>
+            <MISPAR-BAIT>110</MISPAR-BAIT>
+            <MISPAR-KNISA xsi:nil="true"/>
+            <MISPAR-DIRA>10</MISPAR-DIRA>
+            <MIKUD>1340532</MIKUD>
+            <TA-DOAR xsi:nil="true"/>
+            <MISPAR-TELEPHONE-KAVI xsi:nil="true"/>
+            <MISPAR-SHLUCHA xsi:nil="true"/>
+            <MISPAR-CELLULARI>052-5550103</MISPAR-CELLULARI>
+            <MISPAR-FAX xsi:nil="true"/>
+            <E-MAIL>michal.nisayon@example.test</E-MAIL>
+            <HEAROT xsi:nil="true"/>
+            <MISPAR-YELADIM>3</MISPAR-YELADIM>
+          </YeshutLakoach>
+        </NetuneiMutzar>
+        <HeshbonotOPolisot>
+          <HeshbonOPolisa>
+            <ASMACHTA-MEKORIT xsi:nil="true"/>
+            <MISPAR-POLISA-O-HESHBON>ER-770001</MISPAR-POLISA-O-HESHBON>
+            <SHEM-TOCHNIT>פנסיה כללית לדוגמה</SHEM-TOCHNIT>
+            <KIDOD-ACHID>000000000000000000000000000000</KIDOD-ACHID>
+            <MPR-MEFITZ-BE-YATZRAN>D-42</MPR-MEFITZ-BE-YATZRAN>
+            <TAARICH-NECHONUT>20261031</TAARICH-NECHONUT>
+            <TAARICH-HITZTARFUT-MUTZAR xsi:nil="true"/>
+            <TAARICH-HITZTARFUT-RISHON>20030115</TAARICH-HITZTARFUT-RISHON>
+            <SUG-KEREN-PENSIA>3</SUG-KEREN-PENSIA>
+            <PENSIA-VATIKA-O-HADASHA>2</PENSIA-VATIKA-O-HADASHA>
+            <TAARICH-IDKUN-STATUS>20261031</TAARICH-IDKUN-STATUS>
+            <STATUS-POLISA-O-CHESHBON>2</STATUS-POLISA-O-CHESHBON>
+            <MEVUTACH>2</MEVUTACH>
+            <TAARICH-TCHILA-RISK-ZMANI xsi:nil="true"/>
+            <TOM-TOKEF-RISK-ZMANI xsi:nil="true"/>
+            <SUG-POLISA xsi:nil="true"/>
+            <SUG-TOCHNIT-O-CHESHBON>1</SUG-TOCHNIT-O-CHESHBON>
+            <MADAD-BASIS xsi:nil="true"/>
+            <AZMADA-LEALVAHA xsi:nil="true"/>
+            <TAARICH-ACHRON-MOTAV-MUVET xsi:nil="true"/>
+            <KOLEL-ZAKAUT-AGACH>4</KOLEL-ZAKAUT-AGACH>
+            <SHIOR-AGACH-MEUADOT xsi:nil="true"/>
+            <TAARICH-CIUM-AVTACHT-TESOA xsi:nil="true"/>
+            <MISPAR-GIMLAOT xsi:nil="true"/>
+            <TIKUN-190>2</TIKUN-190>
+            <KAYAM-KISUY-HIZONI>2</KAYAM-KISUY-HIZONI>
+            <KISUY-ISHY-KVOZATI xsi:nil="true"/>
+            <NetuneiAmitOmevutach>
+              <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
+              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+            </NetuneiAmitOmevutach>
+            <NetuneiSheerim/>
+            <MaslulBituach>
+              <MASLUL-BITUACH-BAKEREN-PENSIA>000000000000000000000000000000</MASLUL-BITUACH-BAKEREN-PENSIA>
+              <SHEM-MASLUL-HABITUAH>מסלול ביטוח כללי</SHEM-MASLUL-HABITUAH>
+            </MaslulBituach>
+            <PerutShiabudIkul>
+              <HUTAL-SHIABUD>2</HUTAL-SHIABUD>
+              <HUTAL-IKUL>2</HUTAL-IKUL>
+            </PerutShiabudIkul>
+            <Halvaa>
+              <YESH-HALVAA-BAMUTZAR>2</YESH-HALVAA-BAMUTZAR>
+              <RAMAT-HALVAA xsi:nil="true"/>
+              <MISDAR-SIDURI-SHEL-HAHALVAA xsi:nil="true"/>
+              <SCHUM-HALVAA xsi:nil="true"/>
+              <TAARICH-KABALAT-HALVAA xsi:nil="true"/>
+              <TAARICH-SIYUM-HALVAA xsi:nil="true"/>
+              <YITRAT-HALVAA xsi:nil="true"/>
+              <TKUFAT-HALVAA xsi:nil="true"/>
+              <RIBIT xsi:nil="true"/>
+              <SUG-RIBIT xsi:nil="true"/>
+              <SUG-HATZNMADA xsi:nil="true"/>
+              <TADIRUT-HECHZER-HALVAA xsi:nil="true"/>
+              <SUG-HECHZER xsi:nil="true"/>
+              <SCHUM-HECHZER-TKUFATI xsi:nil="true"/>
+            </Halvaa>
+            <PirteyTvia>
+              <YESH-TVIA>2</YESH-TVIA>
+              <MISPAR-TVIA-BE-YATZRAN xsi:nil="true"/>
+              <MISPAR-KISUI-BE-YATZRAN xsi:nil="true"/>
+              <SHEM-KISUI-BE-YATZRAN xsi:nil="true"/>
+              <SUG-HATVIAA xsi:nil="true"/>
+              <OFEN-TASHLUM xsi:nil="true"/>
+              <KOD-STATUS-TVIAA xsi:nil="true"/>
+              <TAARICH-STATUS-TVIA xsi:nil="true"/>
+              <TAARICH-TECHILAT-TASHLUM xsi:nil="true"/>
+              <ACHUZ-MEUSHAR-O-K-A-SHICHRUR xsi:nil="true"/>
+              <SCHUM-TVIA-MEUSHAR xsi:nil="true"/>
+              <ACHUZ-NECHUT xsi:nil="true"/>
+            </PirteyTvia>
+            <YitraLefiGilPrisha>
+              <GIL-PRISHA>67.00</GIL-PRISHA>
+              <TOTAL-CHISACHON-MITZTABER-TZAFUY>0.00</TOTAL-CHISACHON-MITZTABER-TZAFUY>
+              <TZVIRAT-CHISACHON-CHAZUYA-LELO-PREMIYOT>0.00</TZVIRAT-CHISACHON-CHAZUYA-LELO-PREMIYOT>
+              <MEKADEM-MOVTACH-LEPRISHA xsi:nil="true"/>
+              <MEKADEM-HAVTACHST-TOCHELET xsi:nil="true"/>
+              <MEKADEM-HAVTACHST-TOCHELETPRISHA xsi:nil="true"/>
+              <SHEM-MASLOL xsi:nil="true"/>
+              <MEKADEM-HAVTACHAT-TSUA xsi:nil="true"/>
+              <MEKADEM-HAVTACHAT-TSUATKUFA xsi:nil="true"/>
+              <TKUFAT-HAGBALA-BESHANIM xsi:nil="true"/>
+              <TOCHELET-MASHPIA-KITZBA xsi:nil="true"/>
+              <TSUA-MASHPIA-KITZBA xsi:nil="true"/>
+              <SHEUR-PNS-ZIKNA-TZFUYA xsi:nil="true"/>
+              <Kupot>
+                <Kupa>
+                  <SUG-KUPA>1</SUG-KUPA>
+                  <SCHUM-KITZVAT-ZIKNA>0.00</SCHUM-KITZVAT-ZIKNA>
+                  <KITZVAT-HODSHIT-TZFUYA>0.00</KITZVAT-HODSHIT-TZFUYA>
+                  <ACHUZ-TSUA-BATACHAZIT>0.00</ACHUZ-TSUA-BATACHAZIT>
+                  <TOTAL-ITRA-TZFUYA-MECHUSHAV-LEHON-IM-PREMIOT xsi:nil="true"/>
+                  <TZVIRAT-CHISACHON-TZFUYA-LEHON-LELO-PREMIYOT xsi:nil="true"/>
+                  <TOTAL-SCHUM-MTZBR-TZAFUY-LEGIL-PRISHA-MECHUSHAV-LEKITZBA-IM-PREMIYOT>0.00</TOTAL-SCHUM-MTZBR-TZAFUY-LEGIL-PRISHA-MECHUSHAV-LEKITZBA-IM-PREMIYOT>
+                  <TOTAL-SCHUM-MITZVTABER-TZFUY-LEGIL-PRISHA-MECHUSHAV-HAMEYOAD-LEKITZBA-LELO-PREMIYOT>0.00</TOTAL-SCHUM-MITZVTABER-TZFUY-LEGIL-PRISHA-MECHUSHAV-HAMEYOAD-LEKITZBA-LELO-PREMIYOT>
+                </Kupa>
+              </Kupot>
+            </YitraLefiGilPrisha>
+            <Tsua>
+              <SHEUR-TSUA-NETO>0.00</SHEUR-TSUA-NETO>
+              <SHEUR-TSUA-BRUTO-CHS-1 xsi:nil="true"/>
+              <SHEUR-TSUA-MOVTACHAT-MEYOADOT xsi:nil="true"/>
+              <REVACH-HEFSED-BENIKOI-HOZAHOT xsi:nil="true"/>
+              <SIMAN-REVACH-HEFSED xsi:nil="true"/>
+              <ACHUZ-TSUA-BRUTO-CHS-2 xsi:nil="true"/>
+              <ACHUZ-TSUA-MUVTAHT xsi:nil="true"/>
+            </Tsua>
+            <PirteiTaktziv>
+              <PirteiOved>
+                <SUG-TOCHNIT-O-CHESHBON>1</SUG-TOCHNIT-O-CHESHBON>
+                <MPR-MAASIK-BE-YATZRAN>E-0001</MPR-MAASIK-BE-YATZRAN>
+                <STATUS-MAASIK>1</STATUS-MAASIK>
+                <SUG-BAAL-HAPOLISA-SHE-EINO-HAMEVUTACH xsi:nil="true"/>
+                <MISPAR-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+                <SHEM-BAAL-POLISA-SHEEINO-MEVUTAH xsi:nil="true"/>
+              </PirteiOved>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>1</SUG-HAMAFKID>
+                <SUG-HAFRASHA>2</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.00</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutHafrashotLePolisa>
+                <SUG-HAMAFKID>2</SUG-HAMAFKID>
+                <SUG-HAFRASHA>3</SUG-HAFRASHA>
+                <ACHUZ-HAFRASHA>6.50</ACHUZ-HAFRASHA>
+                <SCHUM-HAFRASHA xsi:nil="true"/>
+                <TAARICH-MADAD>20261031</TAARICH-MADAD>
+              </PerutHafrashotLePolisa>
+              <PerutMasluleiHashkaa>
+                <KOD-SUG-MASLUL>1</KOD-SUG-MASLUL>
+                <KOD-SUG-HAFRASHA>2</KOD-SUG-HAFRASHA>
+                <ACHUZ-HAFKADA-LEHASHKAA>100.00</ACHUZ-HAFKADA-LEHASHKAA>
+                <SCHUM-TZVIRA-BAMASLUL>41000.00</SCHUM-TZVIRA-BAMASLUL>
+                <SHEM-MASLUL-HASHKAA>מסלול לבני 60 ומעלה</SHEM-MASLUL-HASHKAA>
+                <SHEUR-DMEI-NIHUL-HAFKADA xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HAFKADA-MIVNE xsi:nil="true"/>
+                <SHEUR-DMEI-NIHUL-HISACHON-MIVNE xsi:nil="true"/>
+                <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                <TSUA-NETO xsi:nil="true"/>
+                <KOD-MASLUL-HASHKAA>000000000000000000000000000000</KOD-MASLUL-HASHKAA>
+                <SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>0.00</SHIUR-ALUT-SHNATIT-ZPUIA-LMSLUL-HASHKAH>
+              </PerutMasluleiHashkaa>
+              <NetuneiGvia>
+                <SHEM-MESHALEM>מעסיק לדוגמה בעמ</SHEM-MESHALEM>
+                <SUG-TEUDA-MESHALEM>1</SUG-TEUDA-MESHALEM>
+                <MISPAR-ZIHUY-MESHALEM>510000099</MISPAR-ZIHUY-MESHALEM>
+                <KOD-EMTZAEI-TASHLUM>1</KOD-EMTZAEI-TASHLUM>
+                <TADIRUT-TASHLUM>4</TADIRUT-TASHLUM>
+                <CHODESH-YECHUS>1</CHODESH-YECHUS>
+                <YOM-GVIYA-BECHODESH>1</YOM-GVIYA-BECHODESH>
+                <OFEN-HATZMADAT-GVIA>1</OFEN-HATZMADAT-GVIA>
+                <ACHUZ-TAT-SHNATIYOT xsi:nil="true"/>
+              </NetuneiGvia>
+              <ChovotPigurim>
+                <ChovPigur>
+                  <KAYAM-CHOV-O-PIGUR>2</KAYAM-CHOV-O-PIGUR>
+                  <TAARICH-TECHILAT-PIGUR xsi:nil="true"/>
+                  <TAARICH-TECHILAT-PIGUR-NOCHECHI xsi:nil="true"/>
+                  <MISPAR-CHODSHEI-PIGUR xsi:nil="true"/>
+                  <SUG-HOV xsi:nil="true"/>
+                  <TOTAL-CHOVOT-O-PIGURIM xsi:nil="true"/>
+                  <KSAFIM-LO-MESHUYACHIM-MAASIK xsi:nil="true"/>
+                </ChovPigur>
+              </ChovotPigurim>
+              <PerutHotzaot>
+                <HotzaotBafoalLehodeshDivoach>
+                  <SHEUR-DMEI-NIHUL-HAFKADA>0.00</SHEUR-DMEI-NIHUL-HAFKADA>
+                  <TOTAL-DMEI-NIHUL-HAFKADA>0.00</TOTAL-DMEI-NIHUL-HAFKADA>
+                  <SHEUR-DMEI-NIHUL-TZVIRA>0.0000</SHEUR-DMEI-NIHUL-TZVIRA>
+                  <TOTAL-DMEI-NIHUL-TZVIRA>0.00</TOTAL-DMEI-NIHUL-TZVIRA>
+                  <SACH-DMEI-NIHUL-ACHERIM>0.00</SACH-DMEI-NIHUL-ACHERIM>
+                  <HOTZOT-NIHUL-ASHKAOT xsi:nil="true"/>
+                  <TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>0.00</TOTAL-DMEI-NIHUL-POLISA-O-HESHBON>
+                  <DEMI-AAVARAT-MASLOL xsi:nil="true"/>
+                  <DMEI-NIUL-MENAEL-TIKIM xsi:nil="true"/>
+                  <MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-SHEUR-DMEI-NIHUL-HAFKADA>
+                  <MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>0.00</MEMOTZA-TOTAL-DMEI-NIHUL-HAFKADA>
+                  <OFEN-GEVIAT-DMEI-BITUACH xsi:nil="true"/>
+                  <SACH-DMEI-BITUAH-SHENIGBOO xsi:nil="true"/>
+                </HotzaotBafoalLehodeshDivoach>
+                <MivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>1</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>0.30</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                </MivneDmeiNihul>
+              </PerutHotzaot>
+              <BlockItrot>
+                <Yitrot>
+                  <TAARICH-ERECH-TZVIROT>20261031</TAARICH-ERECH-TZVIROT>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>2</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>20000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>20000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitrot>
+                    <KOD-SUG-ITRA>2</KOD-SUG-ITRA>
+                    <KOD-SUG-HAFRASHA>3</KOD-SUG-HAFRASHA>
+                    <TOTAL-CHISACHON-MTZBR>21000.00</TOTAL-CHISACHON-MTZBR>
+                    <TOTAL-ERKEI-PIDION>21000.00</TOTAL-ERKEI-PIDION>
+                  </PerutYitrot>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>2</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>20000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <PerutYitraLeTkufa>
+                    <KOD-TECHULAT-SHICHVA>4</KOD-TECHULAT-SHICHVA>
+                    <TIKRAT-HAFKADA-MUTEVET xsi:nil="true"/>
+                    <REKIV-ITRA-LETKUFA>3</REKIV-ITRA-LETKUFA>
+                    <SUG-ITRA-LETKUFA>2</SUG-ITRA-LETKUFA>
+                    <SACH-ITRA-LESHICHVA-BESHACH>21000.00</SACH-ITRA-LESHICHVA-BESHACH>
+                  </PerutYitraLeTkufa>
+                  <NesilutTag>
+                    <MOED-NEZILUT-TAGMULIM xsi:nil="true"/>
+                    <YITRAT-KASPEY-TAGMULIM xsi:nil="true"/>
+                  </NesilutTag>
+                  <YitrotShonot>
+                    <TZVIRAT-PITZUIM-PTURIM-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEKITZBA-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-KITZBA xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-MAAVIDIM-KODMIM-BERETZEF-ZECHUYOT xsi:nil="true"/>
+                    <TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>0.00</TZVIRAT-PITZUIM-31-12-1999-LEKITZBA>
+                    <ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>0.00</ERECH-PIDION-PITZUIM-MAASIK-NOCHECHI>
+                    <ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>0.00</ERECH-PIDION-MARKIV-PITZUIM-LEMAS-NOCHECHI>
+                    <ERECH-PIDION-PITZUIM-MAAVIDIM-KODMIM-RETZEF-ZEHUYUT xsi:nil="true"/>
+                    <ERECH-PIDION-PITZUIM-LEHON-MAAVIDIM-KODMIM xsi:nil="true"/>
+                    <YITRAT-PITZUIM-LELO-HITCHASHBENOT xsi:nil="true"/>
+                    <KAYAM-RETZEF-PITZUIM-KITZBA>3</KAYAM-RETZEF-PITZUIM-KITZBA>
+                    <KAYAM-RETZEF-ZECHUYOT-PITZUIM>3</KAYAM-RETZEF-ZECHUYOT-PITZUIM>
+                  </YitrotShonot>
+                </Yitrot>
+              </BlockItrot>
+            </PirteiTaktziv>
+            <PerutMeyupeKoach>
+              <KAYAM-MEYUPE-KOACH>2</KAYAM-MEYUPE-KOACH>
+              <SUG-ZIHUY xsi:nil="true"/>
+              <MEYOPE-ZIHUY xsi:nil="true"/>
+              <HARSHAA-LEBITZUAE-PEULA xsi:nil="true"/>
+              <MISPAR-ZIHUY xsi:nil="true"/>
+              <TAARICH-MINUY-SOCHEN xsi:nil="true"/>
+              <SHEM-MEYUPE-KOACH xsi:nil="true"/>
+              <TAARICH-TOM-TOKEF-YEPUI-KOACH xsi:nil="true"/>
+            </PerutMeyupeKoach>
+            <Kisuim>
+              <ZihuiKisui>
+                <MISPAR-KISUI-BE-YATZRAN>000000000000000000000000000000</MISPAR-KISUI-BE-YATZRAN>
+                <SHEM-KISUI-YATZRAN>ללא כיסוי</SHEM-KISUI-YATZRAN>
+                <SUG-KISUI-ETZEL-YATZRAN>1</SUG-KISUI-ETZEL-YATZRAN>
+                <MISPAR-POLISA-O-HESHBON-NEGDI xsi:nil="true"/>
+                <PirteiMevutach>
+                  <SUG-TEUDA>1</SUG-TEUDA>
+                  <MISPAR-ZIHUY-LAKOACH></MISPAR-ZIHUY-LAKOACH>
+                </PirteiMevutach>
+                <PirteiTosafot>
+                  <TOSEFET-TAARIF>2</TOSEFET-TAARIF>
+                  <KOD-SUG-TOSEFET xsi:nil="true"/>
+                  <SHEUR-TOSEFET xsi:nil="true"/>
+                  <PROMIL-TOSEFET xsi:nil="true"/>
+                  <TAARICH-TOM-TOSEFET xsi:nil="true"/>
+                </PirteiTosafot>
+                <Mutav>
+                  <SUG-ZIHUY-MUTAV xsi:nil="true"/>
+                  <KOD-ZIHUY-MUTAV xsi:nil="true"/>
+                  <MISPAR-ZIHUY-MUTAV xsi:nil="true"/>
+                  <SHEM-PRATI-MUTAV xsi:nil="true"/>
+                  <SHEM-MISHPACHA-MUTAV xsi:nil="true"/>
+                  <TAARICH-LEIDA-MUTAV xsi:nil="true"/>
+                  <SUG-ZIKA xsi:nil="true"/>
+                  <ACHUZ-MUTAV xsi:nil="true"/>
+                  <HAGDARAT-MUTAV xsi:nil="true"/>
+                  <MAHUT-MUTAV xsi:nil="true"/>
+                </Mutav>
+                <KisuiBKerenPensia>
+                  <ALUT-KISUI-NECHUT>85.00</ALUT-KISUI-NECHUT>
+                  <ALUT-KISUI-PNS-SHRM-NECHE>0.00</ALUT-KISUI-PNS-SHRM-NECHE>
+                  <SHEUR-KISUY-NECHUT>75.00</SHEUR-KISUY-NECHUT>
+                  <SACHAR-KOVEA-LE-NECHUT-VE-SHEERIM>12000.00</SACHAR-KOVEA-LE-NECHUT-VE-SHEERIM>
+                  <TAARICH-MASKORET-NECHUT-VE-SHEERIM>20261031</TAARICH-MASKORET-NECHUT-VE-SHEERIM>
+                  <SUG-VITOR-SHAERIM>0</SUG-VITOR-SHAERIM>
+                  <SACH-PENSIAT-NECHUT>0.00</SACH-PENSIAT-NECHUT>
+                  <NECHUT-MITPATAHAT>2</NECHUT-MITPATAHAT>
+                  <VITUR-KISUY-BITUCHI>2</VITUR-KISUY-BITUCHI>
+                  <ALUT-KISUY-SHEERIM>60.00</ALUT-KISUY-SHEERIM>
+                  <SHIUR-KISUY-YATOM>30.00</SHIUR-KISUY-YATOM>
+                  <KITZBAT-SHEERIM-LEALMAN-O-ALMANA>0.00</KITZBAT-SHEERIM-LEALMAN-O-ALMANA>
+                  <KITZBAT-SHEERIM-LEYATOM>0.00</KITZBAT-SHEERIM-LEYATOM>
+                  <KITZBAT-SHEERIM-LEHORE-NITMACH>0.00</KITZBAT-SHEERIM-LEHORE-NITMACH>
+                  <TAARICH-VITOR-SHEERIM xsi:nil="true"/>
+                  <TAARICH-CIUM-VITOR-SEERIM xsi:nil="true"/>
+                  <SHIUR-KISUY-ALMAN-O-ALMANA>60.00</SHIUR-KISUY-ALMAN-O-ALMANA>
+                  <SHIUR-KISUY-HORE-NITMACH>0.00</SHIUR-KISUY-HORE-NITMACH>
+                  <GIL-PRISHA-LEPENSIYAT-ZIKNA>67.00</GIL-PRISHA-LEPENSIYAT-ZIKNA>
+                  <MISPAR-HODSHEI-HAVERUT-BEKEREN-HAPENSIYA>120</MISPAR-HODSHEI-HAVERUT-BEKEREN-HAPENSIYA>
+                  <MISPAR-HODSHEI-HAVERUT-MITZ-BEKEREN-HAPENSIYA xsi:nil="true"/>
+                  <MENAT-PENSIA-TZVURA xsi:nil="true"/>
+                  <AHUZ-PENSIYA-TZVURA xsi:nil="true"/>
+                  <TAARICH-TCHILAT-HAVERUT>20120301</TAARICH-TCHILAT-HAVERUT>
+                  <TAARICH-ERECH-LANENTUNIM>20261031</TAARICH-ERECH-LANENTUNIM>
+                  <HATAVA-BITUCHIT>2</HATAVA-BITUCHIT>
+                </KisuiBKerenPensia>
+              </ZihuiKisui>
+            </Kisuim>
+          </HeshbonOPolisa>
+        </HeshbonotOPolisot>
+      </Mutzar>
+    </Mutzarim>
+  </YeshutYatzran>
+  <ReshumatSgira>
+    <KAMUT-YATZRANIM>2</KAMUT-YATZRANIM>
+    <KAMUT-METAFELIM>0</KAMUT-METAFELIM>
+    <KAMUT-MUTZARIM>3</KAMUT-MUTZARIM>
+    <KAMUT-YESHUYOT-MAASIK>3</KAMUT-YESHUYOT-MAASIK>
+    <KAMUT-YESHUYOT-MEFITZ>2</KAMUT-YESHUYOT-MEFITZ>
+    <MISPAR-YESHUYUT-LAKOACH-BAKOVETZ>3</MISPAR-YESHUYUT-LAKOACH-BAKOVETZ>
+    <KAMUT-POLISOT>3</KAMUT-POLISOT>
+  </ReshumatSgira>
+</Mimshak>

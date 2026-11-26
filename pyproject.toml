@@ -13,6 +13,8 @@ dependencies = [
     "pyjwt>=2.8",
     "pydantic>=2.7",
     "anthropic>=1.0",
+    "lxml>=5",
+    "openpyxl>=3.1",
 ]
 
 [project.optional-dependencies]
