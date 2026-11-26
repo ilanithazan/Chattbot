@@ -323,13 +323,19 @@ class ToolExecutor:
                     status=p.status,
                     balance=round_to(p.balance, 1000),
                     monthly_deposit=round_to(p.monthly_deposit, 100),
+                    monthly_premium=round_to(p.monthly_premium, 100),
                     deposit_fee_pct=p.deposit_fee_pct,
                     accumulation_fee_pct=p.accumulation_fee_pct,
                     investment_track=p.investment_track,
                     join_month=p.join_month,
                     join_year=p.join_year,
                     coverages=[
-                        SummaryCoverage(coverage_type=c.coverage_type, amount=round_to(c.amount, 1000))
+                        SummaryCoverage(
+                            coverage_type=c.coverage_type,
+                            # A monthly benefit of a few thousand ₪ would vanish at ₪1,000 steps.
+                            amount=round_to(c.amount, 100 if c.payout_type == "monthly" else 1000),
+                            payout_type=c.payout_type,
+                        )
                         for c in p.coverages
                     ],
                 )

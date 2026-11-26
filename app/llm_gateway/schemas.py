@@ -20,6 +20,7 @@ class _Strict(BaseModel):
 class CoverageItem(_Strict):
     coverage_type: str
     amount: float | None
+    payout_type: str | None  # "monthly" (a monthly benefit) or "lump_sum"
 
 
 class PolicyItem(_Strict):
@@ -29,7 +30,8 @@ class PolicyItem(_Strict):
     status: str | None
     balance: float | None  # exact: single-client mode only
     monthly_deposit: float | None
-    deposit_fee_pct: float | None
+    monthly_premium: float | None  # insurance premium (Har HaBituach), not a pension deposit
+    deposit_fee_pct: float | None  # None = not available in the source; never means 0
     accumulation_fee_pct: float | None
     investment_track: str | None
     join_month: int | None  # month and year only, never a full date
@@ -90,6 +92,7 @@ class AggregateByCompanyResult(_Strict):
 class SummaryCoverage(_Strict):
     coverage_type: str
     amount: int | None
+    payout_type: str | None
 
 
 class SummaryPolicy(_Strict):
@@ -99,6 +102,7 @@ class SummaryPolicy(_Strict):
     status: str | None
     balance: int | None
     monthly_deposit: int | None
+    monthly_premium: int | None
     deposit_fee_pct: float | None
     accumulation_fee_pct: float | None
     investment_track: str | None

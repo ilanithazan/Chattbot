@@ -23,8 +23,9 @@ const REASONS = {
   name_of_unselected_client: "שם של לקוח שלא נבחר",
 };
 
-const money = (n) => n == null ? "—" : "₪" + Number(n).toLocaleString("he-IL", { maximumFractionDigits: 2 });
-const pct = (n) => n == null ? "—" : Number(n).toLocaleString("he-IL", { maximumFractionDigits: 2 }) + "%";
+const NA = "לא זמין";  // missing in the source data; never shown as zero
+const money = (n) => n == null ? NA : "₪" + Number(n).toLocaleString("he-IL", { maximumFractionDigits: 2 });
+const pct = (n) => n == null ? NA : Number(n).toLocaleString("he-IL", { maximumFractionDigits: 2 }) + "%";
 const initials = (name) => name.split(/\s+/).map((w) => w[0] || "").slice(0, 2).join("");
 
 function el(tag, className, text) {
@@ -122,10 +123,14 @@ async function loadClientPanel(client) {
     const dl = el("dl");
     const rows = [
       ["יתרה", money(p.balance)], ["הפקדה חודשית", money(p.monthly_deposit)],
+      ...(p.monthly_premium != null ? [["פרמיה חודשית", money(p.monthly_premium)]] : []),
       ["דמי ניהול מהפקדה", pct(p.deposit_fee_pct)], ["דמי ניהול מצבירה", pct(p.accumulation_fee_pct)],
       ["מסלול השקעה", p.investment_track || "—"], ["סטטוס", p.status || "—"],
       ["הצטרפות", p.join_year ? `${String(p.join_month || "").padStart(2, "0")}/${p.join_year}` : "—"],
-      ...p.coverages.map((c) => [`כיסוי: ${c.coverage_type}`, money(c.amount)]),
+      ...p.coverages.map((c) => [
+        `כיסוי: ${c.coverage_type}`,
+        c.amount == null ? NA : money(c.amount) + (c.payout_type === "monthly" ? " לחודש" : ""),
+      ]),
     ];
     for (const [k, v] of rows) dl.append(el("dt", null, k), el("dd", null, v));
     card.append(dl);
@@ -279,6 +284,154 @@ function autoGrow() {
   box.style.height = Math.min(box.scrollHeight, 140) + "px";
 }
 
+// ---- views ---------------------------------------------------------------
+
+function showView(view) {
+  for (const name of ["chat", "upload", "admin"]) $("view-" + name).hidden = name !== view;
+  for (const tab of document.querySelectorAll(".tab")) tab.classList.toggle("selected", tab.dataset.view === view);
+  if (view === "admin") loadAdmin();
+}
+
+// ---- upload --------------------------------------------------------------
+
+const REJECTION_LABELS = {
+  schema_invalid: "הקובץ אינו תואם את מבנה הממשק האחיד", unsafe_xml: "קובץ XML לא בטוח",
+  unsupported_format: "סוג קובץ לא נתמך", header_not_found: "שורת הכותרות לא נמצאה",
+  missing_id: "חסר מספר זהות", invalid_id_check_digit: "מספר זהות לא תקין",
+  unsupported_id_type: "סוג מזהה לא נתמך", missing_policy_number: "חסר מספר פוליסה",
+  missing_company: "חסרה חברה מנהלת", duplicate_policy: "פוליסה כפולה בקובץ (נשמרה האחרונה)",
+  client_not_imported: "הלקוח של הפוליסה לא נקלט", policy_of_another_client: "הפוליסה רשומה אצל לקוח אחר",
+  archive_too_large: "הארכיון גדול מדי",
+};
+const SOURCE_LABELS = { mislaka: "מסלקה פנסיונית", har_habituach: "הר הביטוח", unknown: "לא מזוהה" };
+
+function kpi(label, value) {
+  const box = el("div", "kpi");
+  box.append(el("div", "v", String(value)), el("div", "k", label));
+  return box;
+}
+
+function renderImport(fileName, summary) {
+  const card = el("div", "result");
+  card.append(el("div", "name", fileName));
+  const kpis = el("div", "kpis");
+  kpis.append(kpi("לקוחות בקובץ", summary.clients_found), kpi("לקוחות חדשים", summary.clients_new),
+    kpi("פוליסות חדשות", summary.policies_new), kpi("פוליסות שעודכנו", summary.policies_updated),
+    kpi("שורות שנדחו", summary.rows_rejected));
+  card.append(kpis);
+  if (summary.rows_rejected) {
+    const details = el("details");
+    details.open = true;
+    details.append(el("summary", null, "מה נדחה ולמה"));
+    for (const file of summary.files) {
+      if (!file.rejected.length) continue;
+      const block = el("div", "file");
+      block.append(el("b", null, file.name), document.createTextNode(" · " + (SOURCE_LABELS[file.source] || file.source)));
+      const list = el("ul");
+      for (const r of file.rejected.slice(0, 50)) {
+        const item = el("li", null, (REJECTION_LABELS[r.reason] || r.reason) + " · ");
+        item.append(ltr(r.location));
+        list.append(item);
+      }
+      if (file.rejected.length > 50) list.append(el("li", null, `ועוד ${file.rejected.length - 50}`));
+      block.append(list);
+      details.append(block);
+    }
+    card.append(details);
+  }
+  return card;
+}
+
+async function uploadFiles(files) {
+  const results = $("upload-results");
+  for (const file of files) {
+    const pending = el("div", "result");
+    pending.append(el("div", "name", file.name), el("div", "empty", "מעלה ומעבד…"));
+    results.prepend(pending);
+    let card;
+    if (file.size > 50 * 1024 * 1024) {
+      card = failedCard(file.name, "הקובץ גדול מ-50MB.");
+    } else {
+      try {
+        // Raw body, one file per request: the server keeps it in memory only.
+        const response = await api("/api/import", {
+          method: "POST", body: file,
+          headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) },
+        });
+        card = response.ok ? renderImport(file.name, await response.json())
+          : failedCard(file.name, response.status === 413 ? "הקובץ גדול מ-50MB." : "הקובץ לא נקלט.");
+      } catch { card = failedCard(file.name, MESSAGES.network); }
+    }
+    pending.replaceWith(card);
+  }
+  state.clients = await (await api("/api/clients")).json();
+  renderClients();
+}
+
+function failedCard(name, message) {
+  const card = el("div", "result failed");
+  card.append(el("div", "name", name), el("div", null, message));
+  return card;
+}
+
+// ---- admin ---------------------------------------------------------------
+
+async function loadAdmin() {
+  const [assignRes, distRes] = await Promise.all([api("/api/admin/assignments"), api("/api/admin/distributors")]);
+  if (!assignRes.ok || !distRes.ok) return;
+  const { clients, agents } = await assignRes.json();
+  const options = $("agents");
+  options.replaceChildren(...agents.map((a) => { const o = el("option"); o.value = a; return o; }));
+
+  const table = $("assignments");
+  const head = el("tr");
+  head.append(el("th", null, "לקוח"), el("th", null, "סוכן משויך"), el("th", null, ""));
+  table.replaceChildren(head);
+  for (const c of clients) {
+    const tr = el("tr");
+    const input = el("input");
+    input.value = c.agents.join(", ");
+    input.dir = "ltr";
+    input.setAttribute("list", "agents");
+    input.setAttribute("aria-label", "מזהה סוכן עבור " + c.name);
+    const save = el("button", null, "שמירה");
+    save.type = "button";
+    const status = el("span", "saved");
+    save.addEventListener("click", async () => {
+      const response = await api("/api/admin/assignments", {
+        method: "PUT", body: JSON.stringify({ client_token: c.client_token, agent_user_id: input.value.trim() }),
+      });
+      status.textContent = response.ok ? "נשמר" : "לא נשמר: מזהה סוכן לא תקין";
+    });
+    const actions = el("td");
+    actions.append(save, status);
+    const cell = el("td");
+    cell.append(input);
+    if (!c.agents.length) cell.append(el("span", "badge", "לא משויך"));
+    tr.append(el("td", null, c.name), cell, actions);
+    table.append(tr);
+  }
+
+  const dist = $("distributors");
+  const dhead = el("tr");
+  dhead.append(el("th", null, "חברה מנהלת"), el("th", null, "מספר מפיץ"), el("th", null, "סוכן"), el("th", null, ""));
+  dist.replaceChildren(dhead);
+  for (const d of await distRes.json()) {
+    const tr = el("tr");
+    const remove = el("button", null, "הסרה");
+    remove.type = "button";
+    remove.addEventListener("click", async () => {
+      await api(`/api/admin/distributors?managing_company=${encodeURIComponent(d.managing_company)}&distributor_number=${encodeURIComponent(d.distributor_number)}`, { method: "DELETE" });
+      loadAdmin();
+    });
+    const number = el("td"); number.append(ltr(d.distributor_number));
+    const agent = el("td"); agent.append(ltr(d.agent_user_id));
+    const actions = el("td"); actions.append(remove);
+    tr.append(el("td", null, d.managing_company), number, agent, actions);
+    dist.append(tr);
+  }
+}
+
 // ---- start ---------------------------------------------------------------
 
 async function start() {
@@ -297,6 +450,22 @@ async function start() {
   state.clients = await (await api("/api/clients")).json();
   renderClients();
   resetMessages();
+
+  $("tab-admin").hidden = me.role !== "agency_admin";
+  for (const tab of document.querySelectorAll(".tab")) tab.addEventListener("click", () => showView(tab.dataset.view));
+  $("files").addEventListener("change", (e) => { uploadFiles([...e.target.files]); e.target.value = ""; });
+  const drop = $("drop");
+  for (const type of ["dragenter", "dragover"]) drop.addEventListener(type, (e) => { e.preventDefault(); drop.classList.add("over"); });
+  for (const type of ["dragleave", "drop"]) drop.addEventListener(type, (e) => { e.preventDefault(); drop.classList.remove("over"); });
+  drop.addEventListener("drop", (e) => uploadFiles([...e.dataTransfer.files]));
+  $("distributor-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    const response = await api("/api/admin/distributors", { method: "PUT", body: JSON.stringify(Object.fromEntries(form)) });
+    $("admin-notice").hidden = response.ok;
+    $("admin-notice").textContent = response.ok ? "" : "לא נשמר: בדקו את מספר המפיץ ומזהה הסוכן.";
+    if (response.ok) { e.target.reset(); loadAdmin(); }
+  });
 
   $("client-search").addEventListener("input", renderClients);
   $("all-clients").addEventListener("click", () => select("all"));

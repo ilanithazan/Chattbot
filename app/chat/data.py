@@ -27,7 +27,7 @@ def load_client_chat_input(principal: Principal, client_token: str) -> ClientCha
         policies = conn.execute(
             text(
                 "SELECT policy_token, product_type, managing_company, status, balance,"
-                " monthly_deposit, deposit_fee_pct, accumulation_fee_pct, investment_track,"
+                " monthly_deposit, monthly_premium, deposit_fee_pct, accumulation_fee_pct, investment_track,"
                 " join_month, join_year FROM analytics.policies"
                 " WHERE client_token = :t ORDER BY managing_company, product_type, policy_token"
             ),
@@ -35,16 +35,16 @@ def load_client_chat_input(principal: Principal, client_token: str) -> ClientCha
         ).all()
         coverages = conn.execute(
             text(
-                "SELECT policy_token, coverage_type, amount FROM analytics.coverages"
-                " WHERE client_token = :t ORDER BY coverage_type"
+                "SELECT policy_token, coverage_type, amount, payout_type FROM analytics.coverages"
+                " WHERE client_token = :t ORDER BY coverage_type, payout_type, id"
             ),
             {"t": client_token},
         ).all()
 
     by_policy: dict[str, list[CoverageItem]] = {}
-    for policy_token, coverage_type, amount in coverages:
+    for policy_token, coverage_type, amount, payout_type in coverages:
         by_policy.setdefault(policy_token, []).append(
-            CoverageItem(coverage_type=coverage_type, amount=_num(amount))
+            CoverageItem(coverage_type=coverage_type, amount=_num(amount), payout_type=payout_type)
         )
     return ClientChatInput(
         client=client_token,
@@ -57,6 +57,7 @@ def load_client_chat_input(principal: Principal, client_token: str) -> ClientCha
                 status=p.status,
                 balance=_num(p.balance),
                 monthly_deposit=_num(p.monthly_deposit),
+                monthly_premium=_num(p.monthly_premium),
                 deposit_fee_pct=_num(p.deposit_fee_pct),
                 accumulation_fee_pct=_num(p.accumulation_fee_pct),
                 investment_track=p.investment_track,

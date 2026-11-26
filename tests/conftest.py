@@ -37,6 +37,8 @@ TABLES = [
     "analytics.usage_counters",
     "analytics.agency_settings",
     "analytics.rate_windows",
+    "analytics.distributor_map",
+    "analytics.import_runs",
     "analytics.coverages",
     "analytics.policies",
     "analytics.client_assignment",

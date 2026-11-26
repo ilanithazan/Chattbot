@@ -39,7 +39,14 @@ def lookup_hmac(key: bytes, kind: str, value: str) -> bytes:
     return hmac.new(key, f"{kind}\x00{value}".encode(), hashlib.sha256).digest()
 
 
-def normalize_id_number(raw: str) -> str:
+def normalize_id_number(raw: str, id_type: str = "israeli_id") -> str:
+    if id_type == "passport":
+        value = "".join(raw.split()).upper()
+        if not 3 <= len(value) <= 20:
+            raise ValueError("passport number must have 3-20 characters")
+        return value
+    if id_type != "israeli_id":
+        raise ValueError("unsupported id type")
     digits = "".join(ch for ch in raw if ch.isdigit())
     if not 1 <= len(digits) <= 9:
         raise ValueError("ID number must have 1-9 digits")

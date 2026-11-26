@@ -9,7 +9,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from urllib.parse import unquote
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -21,6 +24,7 @@ from app.chat.limits import ChatDisabled, RateLimited, SpendLimitReached
 from app.chat.service import ChatNotFound, ChatService, QuestionTooLong
 from app.db import Zone, connect
 from app.dlp.scanner import DlpBlocked
+from app.importer.service import MAX_FILE_BYTES, FileTooLarge, import_files
 from app.llm_gateway.gateway import GatewayError, LLMGateway, NameConfirmationRequired, QuestionBlocked
 from app.vault.reidentify import client_names, policy_numbers
 
@@ -204,3 +208,153 @@ def chat(
     return StreamingResponse(
         events(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
     )
+
+
+# -- file import -------------------------------------------------------------
+
+
+@app.post("/api/import")
+async def import_file(request: Request, principal: Principal = Depends(current_principal)):
+    """One file per request, sent as the raw request body (not a multipart
+    form: form parsers spool large uploads to a temporary file on disk, and a
+    raw client file must never touch the disk). The body is read into memory
+    with a hard size limit, imported, and dropped."""
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_FILE_BYTES:
+        return _refuse(413, "file_too_large")
+    chunks, size = [], 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_FILE_BYTES:
+            return _refuse(413, "file_too_large")
+        chunks.append(chunk)
+    if not size:
+        return _refuse(400, "empty_file")
+    filename = unquote(request.headers.get("x-filename", "file"))[:200]
+    try:
+        summary = await run_in_threadpool(import_files, principal, [(filename, b"".join(chunks))])
+    except FileTooLarge:
+        return _refuse(413, "file_too_large")
+    return summary.as_dict()
+
+
+# -- agency admin: assignments and distributor numbers ------------------------
+
+AGENT_ID = Field(min_length=1, max_length=100, pattern=r"^[\w.@\-]+$")
+
+
+def _admin(principal: Principal) -> Principal:
+    if principal.role is not Role.AGENCY_ADMIN:
+        raise HTTPException(403, "forbidden")
+    return principal
+
+
+class Assignment(BaseModel):
+    client_token: str = Field(pattern=r"^client_[0-9a-f]{12}$")
+    agent_user_id: str = AGENT_ID
+
+
+class Distributor(BaseModel):
+    managing_company: str = Field(min_length=1, max_length=120)
+    distributor_number: str = Field(min_length=1, max_length=40, pattern=r"^[\w\-/]+$")
+    agent_user_id: str = AGENT_ID
+
+
+@app.get("/api/admin/assignments")
+def assignments(principal: Principal = Depends(current_principal)) -> dict:
+    _admin(principal)
+    with connect(Zone.APP, principal) as conn:
+        rows = conn.execute(
+            text(
+                "SELECT c.client_token, coalesce(array_agg(a.agent_user_id ORDER BY a.agent_user_id)"
+                " FILTER (WHERE a.agent_user_id IS NOT NULL), '{}') AS agents"
+                " FROM analytics.client_profile c"
+                " LEFT JOIN analytics.client_assignment a USING (client_token)"
+                " GROUP BY c.client_token"
+            )
+        ).all()
+        known = conn.execute(
+            text(
+                "SELECT agent_user_id FROM analytics.client_assignment"
+                " UNION SELECT agent_user_id FROM analytics.distributor_map ORDER BY 1"
+            )
+        ).scalars().all()
+    names = client_names(principal, [r.client_token for r in rows])
+    clients = [
+        {"client_token": r.client_token, "name": names.get(r.client_token, r.client_token), "agents": list(r.agents)}
+        for r in rows
+    ]
+    return {"clients": sorted(clients, key=lambda c: c["name"]), "agents": known}
+
+
+@app.put("/api/admin/assignments")
+def reassign(body: Assignment, principal: Principal = Depends(current_principal)) -> dict:
+    """Move a client to one agent. RLS allows this only to an admin of the client's agency."""
+    _admin(principal)
+    with connect(Zone.APP, principal) as conn:
+        visible = conn.execute(
+            text("SELECT 1 FROM analytics.client_profile WHERE client_token = :t"), {"t": body.client_token}
+        ).first()
+        if visible is None:
+            raise HTTPException(404, "not found")
+        conn.execute(
+            text("DELETE FROM analytics.client_assignment WHERE client_token = :t"), {"t": body.client_token}
+        )
+        conn.execute(
+            text("INSERT INTO analytics.client_assignment VALUES (:t, :u, :a)"),
+            {"t": body.client_token, "u": body.agent_user_id, "a": principal.agency_id},
+        )
+        conn.execute(
+            text(
+                "INSERT INTO analytics.audit_log (agency_id, user_id, action, client_token, detail)"
+                " VALUES (:a, :u, 'admin.reassign', :t, CAST(:d AS jsonb))"
+            ),
+            {"a": principal.agency_id, "u": principal.user_id, "t": body.client_token,
+             "d": json.dumps({"agent_user_id": body.agent_user_id})},
+        )
+    return {"ok": True}
+
+
+@app.get("/api/admin/distributors")
+def distributors(principal: Principal = Depends(current_principal)) -> list[dict]:
+    _admin(principal)
+    with connect(Zone.APP, principal) as conn:
+        rows = conn.execute(
+            text(
+                "SELECT managing_company, distributor_number, agent_user_id"
+                " FROM analytics.distributor_map ORDER BY managing_company, distributor_number"
+            )
+        ).mappings().all()
+    return [dict(r) for r in rows]
+
+
+@app.put("/api/admin/distributors")
+def set_distributor(body: Distributor, principal: Principal = Depends(current_principal)) -> dict:
+    _admin(principal)
+    with connect(Zone.APP, principal) as conn:
+        conn.execute(
+            text(
+                "INSERT INTO analytics.distributor_map VALUES (:a, :c, :n, :u)"
+                " ON CONFLICT (agency_id, managing_company, distributor_number)"
+                " DO UPDATE SET agent_user_id = excluded.agent_user_id"
+            ),
+            {"a": principal.agency_id, "c": body.managing_company.strip(), "n": body.distributor_number,
+             "u": body.agent_user_id},
+        )
+    return {"ok": True}
+
+
+@app.delete("/api/admin/distributors")
+def delete_distributor(
+    managing_company: str, distributor_number: str, principal: Principal = Depends(current_principal)
+) -> dict:
+    _admin(principal)
+    with connect(Zone.APP, principal) as conn:
+        conn.execute(
+            text(
+                "DELETE FROM analytics.distributor_map"
+                " WHERE managing_company = :c AND distributor_number = :n"
+            ),
+            {"c": managing_company, "n": distributor_number},
+        )
+    return {"ok": True}
