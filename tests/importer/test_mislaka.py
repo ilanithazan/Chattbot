@@ -119,7 +119,14 @@ def test_insurance_company_file():
     ]
     assert {p.client_id_type for p in result.policies} == {"israeli_id"}
     assert {p.distributor_number for p in result.policies} == {"D-42"}  # MPR-MEFITZ-BE-YATZRAN
-    assert all(p.monthly_premium is None for p in result.policies)
+    # premium for the two risk policies, deposit for the savings products, never both
+    assert [(p.monthly_deposit is not None, p.monthly_premium is not None) for p in result.policies] == [
+        (True, False),
+        (False, True),
+        (False, False),  # frozen
+        (True, False),
+        (False, True),
+    ]
 
     dana = result.clients[0]
     assert (dana.first_name, dana.last_name) == ("דנה", "בדיקה")
@@ -141,25 +148,31 @@ def test_insurance_company_file():
     assert managers.monthly_deposit == Decimal("2500.00")
     assert managers.deposit_fee_pct == Decimal("3.50")
     assert managers.accumulation_fee_pct == Decimal("1.05")  # yearly, from the fee structure
+    # the file also has actual charges (3.50 and 0.0875 a month): the structure wins
+    assert (managers.deposit_fee_source, managers.accumulation_fee_source) == ("structure", "structure")
+    assert managers.monthly_premium is None
     assert managers.investment_track == "מסלול כללי"  # the track holding most of the money
     assert managers.join_date == date(2015, 6, 1)
     assert managers.agent_license == gen.AGENT_LICENSE
     assert managers.coverages == [
-        ParsedCoverage("מוות", Decimal("500000.00"), "lump_sum"),  # basic cover: SCHUM-BITUAH-LEMAVET
-        ParsedCoverage("אובדן כושר עבודה", Decimal("12000.00"), "monthly"),
-        ParsedCoverage("מחלות קשות", Decimal(gen.CRITICAL_ILLNESS_SUM), "lump_sum"),
+        ParsedCoverage("מוות", Decimal("500000.00"), "lump_sum", "file"),  # basic cover: SCHUM-BITUAH-LEMAVET
+        ParsedCoverage("אובדן כושר עבודה", Decimal("12000.00"), "monthly", "file"),
+        ParsedCoverage("מחלות קשות", Decimal(gen.CRITICAL_ILLNESS_SUM), "lump_sum", "file"),
     ]
 
     risk = by_number(result, "AL-2000002")
     assert risk.client_id_number == YOAV
     assert risk.product_type == "ביטוח סיכון"
     assert risk.balance is None
-    assert risk.monthly_deposit == Decimal("180.00")  # 2160.00 a year / 12
+    # a pure risk product: the payment is a premium, not a deposit
+    assert risk.monthly_premium == Decimal("180.00")  # 2160.00 a year / 12
+    assert risk.monthly_deposit is None
     assert risk.investment_track is None
-    # no fee rows in the structure block: None, although the file has the
-    # mandatory "actual charge" elements filled with 0.00
+    # no fee rows in the structure block and 0.00 in the mandatory "actual
+    # charge" elements: no fee and no source
     assert risk.deposit_fee_pct is None and risk.accumulation_fee_pct is None
-    assert risk.coverages == [ParsedCoverage("מוות", Decimal("1000000.00"), "lump_sum")]
+    assert risk.deposit_fee_source is None and risk.accumulation_fee_source is None
+    assert risk.coverages == [ParsedCoverage("מוות", Decimal("1000000.00"), "lump_sum", "file")]
     assert risk.agent_license is None
 
     savings = by_number(result, "AL-1000003")
@@ -167,8 +180,8 @@ def test_insurance_company_file():
     assert savings.status == "לא פעיל"
     assert savings.balance == Decimal("45000.00")
     assert savings.monthly_deposit is None  # frozen: the 2019 deposit is not a monthly deposit
-    assert savings.deposit_fee_pct is None
-    assert savings.accumulation_fee_pct == Decimal("1.20")
+    assert (savings.deposit_fee_pct, savings.deposit_fee_source) == (None, None)
+    assert (savings.accumulation_fee_pct, savings.accumulation_fee_source) == (Decimal("1.20"), "structure")
     assert savings.coverages == []  # the savings component is not a cover
 
 
@@ -182,7 +195,7 @@ def test_corporate_owner_policy_goes_to_the_insured_and_owner_is_dropped():
     assert policy.owner is None
     assert policy.product_type == "ביטוח מנהלים"
     assert (policy.deposit_fee_pct, policy.accumulation_fee_pct) == (Decimal("4.00"), Decimal("0.90"))
-    assert policy.coverages == [ParsedCoverage("מוות", Decimal("250000.00"), "lump_sum")]
+    assert policy.coverages == [ParsedCoverage("מוות", Decimal("250000.00"), "lump_sum", "file")]
     text = repr(result)
     for value in (gen.CORPORATE_OWNER_ID, gen.CORPORATE_OWNER_NAME, gen.CORPORATE_OWNER_EMAIL):
         assert value not in text
@@ -194,9 +207,10 @@ def test_owner_who_is_another_person_is_linked_and_insured_has_only_an_id():
     assert (policy.client_id_type, policy.client_id_number) == ("israeli_id", MICHAL)
     assert policy.owner == ParsedOwner(id_number=DANA, id_type="israeli_id", name="דנה בדיקה")
     assert policy.coverages == [
-        ParsedCoverage("מוות", Decimal("400000.00"), "lump_sum"),
-        ParsedCoverage("שחרור מתשלום", Decimal("95.00"), None),  # the file says "other": unknown
+        ParsedCoverage("מוות", Decimal("400000.00"), "lump_sum", "file"),
+        ParsedCoverage("שחרור מתשלום", Decimal("95.00"), None, None),  # the file says "other": unknown
     ]
+    assert (policy.monthly_premium, policy.monthly_deposit) == (Decimal("95.00"), None)
     # The schema has no name, contact details or date of birth for an insured
     # who is not the owner, and the owner's details must not be used for her.
     michal = next(c for c in result.clients if c.id_number == MICHAL)
@@ -250,15 +264,15 @@ def test_payout_type_falls_back_to_the_coverage_type_when_the_file_does_not_say(
     changed = data.replace(stated + b"1<", stated + b"5<").replace(stated + b"2<", stated + b"3<")
     assert detect_schema(changed) == "hevrotbituah"
     covers = by_number(parse_mislaka(changed), "AL-1000001").coverages
-    assert [(c.coverage_type, c.payout_type) for c in covers] == [
-        ("מוות", "lump_sum"),
-        ("אובדן כושר עבודה", "monthly"),
-        ("מחלות קשות", "lump_sum"),
+    assert [(c.coverage_type, c.payout_type, c.payout_type_source) for c in covers] == [
+        ("מוות", "lump_sum", "default"),
+        ("אובדן כושר עבודה", "monthly", "default"),
+        ("מחלות קשות", "lump_sum", "default"),
     ]
     # and the file wins over the default when it does say
     flipped = data.replace(stated + b"2<", stated + b"1<")
     covers = by_number(parse_mislaka(flipped), "AL-1000001").coverages
-    assert covers[1] == ParsedCoverage("אובדן כושר עבודה", Decimal("12000.00"), "lump_sum")
+    assert covers[1] == ParsedCoverage("אובדן כושר עבודה", Decimal("12000.00"), "lump_sum", "file")
 
 
 def test_provident_fund_file():
@@ -277,26 +291,31 @@ def test_provident_fund_file():
     study = by_number(result, "GF-555001")
     assert study.balance == Decimal("88000.00")
     assert study.monthly_deposit == Decimal("1571.00")
-    assert study.deposit_fee_pct == Decimal("0")  # a real 0 in the fee structure stays 0
-    assert study.deposit_fee_pct is not None
-    assert study.accumulation_fee_pct == Decimal("0.70")
+    # 0 in the fee structure and 0 actually charged: "0 or missing = null"
+    assert (study.deposit_fee_pct, study.deposit_fee_source) == (None, None)
+    assert (study.accumulation_fee_pct, study.accumulation_fee_source) == (Decimal("0.70"), "structure")
     assert study.investment_track == "השתלמות כללי"
     assert study.join_date == date(2018, 9, 1)
     assert study.coverages == [  # group cover: no payout element, the type decides
-        ParsedCoverage("מוות", Decimal("100000.00"), "lump_sum"),
-        ParsedCoverage("מחלות קשות", Decimal(gen.CRITICAL_ILLNESS_SUM), "lump_sum"),
+        ParsedCoverage("מוות", Decimal("100000.00"), "lump_sum", "default"),
+        ParsedCoverage("מחלות קשות", Decimal(gen.CRITICAL_ILLNESS_SUM), "lump_sum", "default"),
     ]
     assert study.agent_license == gen.AGENT_LICENSE
 
     blocked = by_number(result, "GF-555002")
     assert blocked.balance == Decimal("230500.10")
     assert blocked.monthly_deposit is None
-    assert blocked.deposit_fee_pct is None  # no deposit fee row: None, not 0
+    # 0 in the structure row counts as missing, so the 1.25 actually charged is used
+    assert (blocked.deposit_fee_pct, blocked.deposit_fee_source) == (Decimal("1.25"), "actual")
+    assert (blocked.accumulation_fee_pct, blocked.accumulation_fee_source) == (Decimal("0.55"), "structure")
 
     investment = by_number(result, "GF-555003")
     assert investment.monthly_deposit == Decimal("500.00")  # the one-off 7000.00 is not counted
     assert investment.investment_track == "מסלול מניות"
-    assert investment.accumulation_fee_pct == Decimal("0.60")
+    # no structure rows: 0.05% a month actually charged x 12
+    assert (investment.accumulation_fee_pct, investment.accumulation_fee_source) == (Decimal("0.60"), "actual")
+    assert (investment.deposit_fee_pct, investment.deposit_fee_source) == (None, None)
+    assert all(p.monthly_premium is None for p in result.policies)  # no risk products here
 
     assert by_number(result, "GF-555004").client_id_number == MICHAL
     assert by_number(result, "GF-555004").balance == Decimal("12345.67")
@@ -320,8 +339,8 @@ def test_new_pension_fund_file_with_two_managing_companies():
     assert dana.investment_track == "מסלול לבני 50 ומטה"
     assert dana.join_date == date(2012, 3, 1)
     assert dana.coverages == [
-        ParsedCoverage("נכות", Decimal("9000.00"), "monthly"),
-        ParsedCoverage("שארים", Decimal("7200.00"), "monthly"),
+        ParsedCoverage("נכות", Decimal("9000.00"), "monthly", "file"),  # pension amounts
+        ParsedCoverage("שארים", Decimal("7200.00"), "monthly", "file"),
     ]
 
     yoav = by_number(result, "BR-900002")
@@ -354,11 +373,12 @@ def test_old_pension_fund_file():
     assert policy.balance == Decimal("520000.00")
     assert policy.monthly_deposit == Decimal("2100.00")
     assert policy.deposit_fee_pct is None and policy.accumulation_fee_pct is None  # nil in the file
+    assert policy.deposit_fee_source is None and policy.accumulation_fee_source is None
     assert policy.investment_track is None
     assert policy.join_date == date(1988, 4, 1)
     assert policy.coverages == [
-        ParsedCoverage("מוות ואובדן כושר עבודה", Decimal("6500.00"), "monthly"),
-        ParsedCoverage("שארים", Decimal("3900.00"), "monthly"),
+        ParsedCoverage("מוות ואובדן כושר עבודה", Decimal("6500.00"), "monthly", "file"),
+        ParsedCoverage("שארים", Decimal("3900.00"), "monthly", "file"),
     ]
 
 
@@ -584,3 +604,16 @@ def test_agent_license_needs_a_distributor_identified_by_licence():
     other = data.replace(b"<SUG-MEZAHE-NIMAAN>12</SUG-MEZAHE-NIMAAN>", b"<SUG-MEZAHE-NIMAAN>1</SUG-MEZAHE-NIMAAN>")
     assert other != data
     assert by_number(parse_mislaka(other), "GF-555001").agent_license is None
+
+
+def test_a_fee_is_never_zero():
+    for name in VALID_FILES:
+        for policy in parse_mislaka(read(name)).policies:
+            for fee, source in (
+                (policy.deposit_fee_pct, policy.deposit_fee_source),
+                (policy.accumulation_fee_pct, policy.accumulation_fee_source),
+            ):
+                assert (fee is None) == (source is None)
+                assert fee is None or fee > 0
+            for cover in policy.coverages:
+                assert (cover.payout_type is None) == (cover.payout_type_source is None)

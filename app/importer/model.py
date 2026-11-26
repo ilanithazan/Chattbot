@@ -32,6 +32,7 @@ class ParsedCoverage:
     coverage_type: str
     amount: Decimal | None = None
     payout_type: str | None = None  # PAYOUT_MONTHLY | PAYOUT_LUMP_SUM | None when unknown
+    payout_type_source: str | None = None  # SOURCE_FILE | SOURCE_DEFAULT | None when payout_type is None
 
 
 @dataclass(frozen=True)
@@ -60,9 +61,12 @@ class ParsedPolicy:
     coverages: list[ParsedCoverage] = field(default_factory=list)
     agent_license: str | None = None
     client_id_type: str = "israeli_id"
-    monthly_premium: Decimal | None = None  # insurance premium (Har HaBituach), brought to one month
+    # Insurance premium brought to one month: Har HaBituach, and Mislaka pure risk products.
+    monthly_premium: Decimal | None = None
     distributor_number: str | None = None  # the distributor's number at the managing company
     owner: ParsedOwner | None = None
+    deposit_fee_source: str | None = None  # FEE_STRUCTURE | FEE_ACTUAL | None when the fee is None
+    accumulation_fee_source: str | None = None
 
 
 @dataclass(frozen=True)
@@ -102,6 +106,11 @@ ID_PASSPORT = "passport"
 
 PAYOUT_MONTHLY = "monthly"
 PAYOUT_LUMP_SUM = "lump_sum"
+SOURCE_FILE = "file"  # the file states how the amount is paid
+SOURCE_DEFAULT = "default"  # decided by the coverage type
+
+FEE_STRUCTURE = "structure"  # the yearly rate set for the client
+FEE_ACTUAL = "actual"  # the rate actually charged in the reported month
 
 # Display strings (Hebrew). The explicit code maps live next to each parser.
 STATUS_ACTIVE = "פעיל"

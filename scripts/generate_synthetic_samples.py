@@ -680,6 +680,8 @@ def kupotgemel() -> dict:
                 balances=[(2, "100500.10"), (3, "130000.00")],
                 deposit="900.00",
                 deposit_month="201712",
+                deposit_fee="0.00",  # a 0 in the structure block counts as missing ...
+                actual_deposit_fee="1.25",  # ... so the rate actually charged is used
                 accumulation_fee="0.55",
                 tracks=[("גמל לבני 50 עד 60", "230500.10")],
             )
@@ -694,7 +696,8 @@ def kupotgemel() -> dict:
                 balances=[(10, "15000.00")],
                 deposit="500.00",
                 one_off="7000.00",
-                accumulation_fee="0.60",
+                # no fee structure rows: 0.05% a month actually charged -> 0.60% a year
+                actual_monthly_accumulation_fee="0.0500",
                 tracks=[("מסלול מניות", "9000.00"), ("מסלול כללי", "6000.00")],
             )
         ],

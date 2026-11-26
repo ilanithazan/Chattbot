@@ -41,12 +41,17 @@ from app.importer.model import (
     COVERAGE_PREMIUM_WAIVER,
     COVERAGE_SURVIVORS,
     COVERAGE_WORK_INCAPACITY,
+    FEE_ACTUAL,
+    FEE_STRUCTURE,
     GENDER_FEMALE,
     GENDER_MALE,
     ID_ISRAELI,
     ID_PASSPORT,
     PAYOUT_LUMP_SUM,
     PAYOUT_MONTHLY,
+    PRODUCT_OTHER,
+    SOURCE_DEFAULT,
+    SOURCE_FILE,
     SOURCE_MISLAKA,
     STATUS_ACTIVE,
     STATUS_INACTIVE,
@@ -80,6 +85,9 @@ PRODUCT_TYPES = {
     "10": "חיסכון לכל ילד",
 }
 PRODUCT_OLD_PENSION = "קרן פנסיה ותיקה"  # SUG-MUTZAR=2 and PENSIA-VATIKA-O-HADASHA=1
+
+# Pure risk products: what is paid is an insurance premium, not a savings deposit.
+RISK_PRODUCT_CODES = frozenset({"6", "7", "8"})
 
 # HeshbonOPolisa/STATUS-POLISA-O-CHESHBON. 10 = "not relevant" -> no status.
 STATUSES = {
@@ -399,21 +407,52 @@ def _monthly_deposit(policy: etree._Element) -> Decimal | None:
     return total.quantize(_CENT, rounding=ROUND_HALF_UP) if total is not None else None
 
 
-def _fees(policy: etree._Element) -> tuple[Decimal | None, Decimal | None]:
-    """(deposit fee %, accumulation fee %): the yearly rates set for the client
-    in the fee structure block, the highest when several rows exist.
+def _fees(
+    policy: etree._Element,
+) -> tuple[tuple[Decimal | None, str | None], tuple[Decimal | None, str | None]]:
+    """((deposit fee %, source), (accumulation fee %, source)).
 
-    None when the block has no row of that kind. The "actual charges this
-    month" block is not used: its elements are mandatory in three of the four
-    schemas, so a 0 there can be a filler and must not stand in for a fee.
+    Per fee, in this order:
+
+    1. "structure": the yearly rate set for the client in the fee structure
+       block (the highest row of that kind), when it is above 0;
+    2. "actual": the rate actually charged in the reported month, when it is
+       above 0 (for accumulation the monthly rate x 12);
+    3. otherwise the fee and its source are None.
+
+    A fee is never 0 in the output: 0 and missing both mean "not known". The
+    actual-charge elements are mandatory in three of the four schemas, so a 0
+    there is often a filler.
     """
-    rates: dict[str, list[Decimal]] = {"1": [], "2": []}
+    structure: dict[str, list[Decimal]] = {"1": [], "2": []}
     for row in policy.iterfind("PirteiTaktziv/PerutHotzaot/MivneDmeiNihul/PerutMivneDmeiNihul"):
         kind = _text(row, "SUG-HOTZAA")  # 1 = from accumulation, 2 = from deposit
-        rate = _decimal(row, "SHEUR-DMEI-NIHUL")
-        if kind in rates and rate is not None:
-            rates[kind].append(rate)
-    return (max(rates["2"]) if rates["2"] else None, max(rates["1"]) if rates["1"] else None)
+        rate = _positive(_decimal(row, "SHEUR-DMEI-NIHUL"))
+        if kind in structure and rate is not None:
+            structure[kind].append(rate)
+
+    actual_deposit: list[Decimal] = []
+    actual_accumulation: list[Decimal] = []
+    for row in policy.iterfind("PirteiTaktziv/PerutHotzaot/HotzaotBafoalLehodeshDivoach"):
+        rate = _positive(_decimal(row, "SHEUR-DMEI-NIHUL-HAFKADA"))
+        if rate is not None:
+            actual_deposit.append(rate)
+        monthly = _positive(_decimal(row, "SHEUR-DMEI-NIHUL-TZVIRA"))
+        if monthly is not None:
+            actual_accumulation.append((monthly * 12).quantize(Decimal("0.0001"), ROUND_HALF_UP))
+
+    def pick(from_structure: list[Decimal], from_actual: list[Decimal]) -> tuple[Decimal | None, str | None]:
+        if from_structure:
+            return max(from_structure), FEE_STRUCTURE
+        if from_actual:
+            return max(from_actual), FEE_ACTUAL
+        return None, None
+
+    return pick(structure["2"], actual_deposit), pick(structure["1"], actual_accumulation)
+
+
+def _positive(amount: Decimal | None) -> Decimal | None:
+    return amount if amount is not None and amount > 0 else None
 
 
 def _investment_track(policy: etree._Element) -> str | None:
@@ -430,8 +469,10 @@ def _investment_track(policy: etree._Element) -> str | None:
     return max(totals, key=lambda name: totals[name])  # ties: first in the file
 
 
-def _positive(amount: Decimal | None) -> Decimal | None:
-    return amount if amount is not None and amount > 0 else None
+def _default_payout(coverage_type: str, amount: Decimal | None) -> ParsedCoverage:
+    """The file does not say how the amount is paid: decide by coverage type."""
+    payout = PAYOUT_BY_COVERAGE.get(coverage_type)
+    return ParsedCoverage(coverage_type, amount, payout, SOURCE_DEFAULT if payout else None)
 
 
 def _coverages(policy: etree._Element) -> list[ParsedCoverage]:
@@ -450,30 +491,29 @@ def _coverages(policy: etree._Element) -> list[ParsedCoverage]:
                     amount = _positive(
                         _decimal(kisui.find("SchumeiBituahYesodi"), "SCHUM-BITUAH-LEMAVET")
                     )
-                payout = PAYOUT_BY_CODE.get(
-                    _text(details, "OFEN-TASHLUM-SCHUM-BITUACH") or ""
-                ) or PAYOUT_BY_COVERAGE.get(coverage_type)
-                found.append(ParsedCoverage(coverage_type, amount, payout))
+                payout = PAYOUT_BY_CODE.get(_text(details, "OFEN-TASHLUM-SCHUM-BITUACH") or "")
+                if payout:
+                    found.append(ParsedCoverage(coverage_type, amount, payout, SOURCE_FILE))
+                else:
+                    found.append(_default_payout(coverage_type, amount))
         pension = kisui.find("KisuiBKerenPensia")
         if pension is not None:  # pension fund covers are monthly pensions
             disability = _positive(_decimal(pension, "SACH-PENSIAT-NECHUT"))
             if disability is not None:
-                found.append(ParsedCoverage(COVERAGE_DISABILITY, disability, PAYOUT_MONTHLY))
+                found.append(
+                    ParsedCoverage(COVERAGE_DISABILITY, disability, PAYOUT_MONTHLY, SOURCE_FILE)
+                )
             survivors = _positive(_decimal(pension, "KITZBAT-SHEERIM-LEALMAN-O-ALMANA"))
             if survivors is not None:
-                found.append(ParsedCoverage(COVERAGE_SURVIVORS, survivors, PAYOUT_MONTHLY))
+                found.append(
+                    ParsedCoverage(COVERAGE_SURVIVORS, survivors, PAYOUT_MONTHLY, SOURCE_FILE)
+                )
     for row in policy.iterfind("PerutMitryot"):
         if _text(row, "KAYAM-KISUY-BITUCHI-COLECTIVI-LEAMITIM") != "1":
             continue
         coverage_type = UMBRELLA_COVERAGE_TYPES.get(_text(row, "KOD-SUG-MUTZAR-BITUACH") or "")
         if coverage_type:
-            found.append(
-                ParsedCoverage(
-                    coverage_type,
-                    _positive(_decimal(row, "SCHUM-BITUACH")),
-                    PAYOUT_BY_COVERAGE.get(coverage_type),
-                )
-            )
+            found.append(_default_payout(coverage_type, _positive(_decimal(row, "SCHUM-BITUACH"))))
     return found
 
 
@@ -487,11 +527,14 @@ def _policy(
     agent_license: str | None,
     policy_number: str,
 ) -> ParsedPolicy:
-    product_type = PRODUCT_TYPES[product_code]
+    product_type = PRODUCT_TYPES.get(product_code, PRODUCT_OTHER)
     if product_code == "2" and _text(policy, "PENSIA-VATIKA-O-HADASHA") == "1":
         product_type = PRODUCT_OLD_PENSION
     status = STATUSES.get(_text(policy, "STATUS-POLISA-O-CHESHBON") or "")
-    deposit_fee, accumulation_fee = _fees(policy)
+    (deposit_fee, deposit_source), (accumulation_fee, accumulation_source) = _fees(policy)
+    # A stale "last deposit" of a frozen account is not a monthly payment.
+    payment = _monthly_deposit(policy) if status == STATUS_ACTIVE else None
+    is_risk = product_code in RISK_PRODUCT_CODES
     return ParsedPolicy(
         client_id_number=client[1],
         client_id_type=client[0],
@@ -500,8 +543,8 @@ def _policy(
         product_type=product_type,
         status=status,
         balance=_balance(policy),
-        # A stale "last deposit" of a frozen account is not a monthly deposit.
-        monthly_deposit=_monthly_deposit(policy) if status == STATUS_ACTIVE else None,
+        monthly_deposit=None if is_risk else payment,
+        monthly_premium=payment if is_risk else None,
         deposit_fee_pct=deposit_fee,
         accumulation_fee_pct=accumulation_fee,
         investment_track=_investment_track(policy),
@@ -511,6 +554,8 @@ def _policy(
         agent_license=agent_license,
         distributor_number=_text(policy, "MPR-MEFITZ-BE-YATZRAN"),
         owner=owner,
+        deposit_fee_source=deposit_source,
+        accumulation_fee_source=accumulation_source,
     )
 
 
@@ -533,7 +578,12 @@ def parse_mislaka(data: bytes) -> ParseResult:
     root, _kind, rejection = _load(data)
     if root is None:
         return ParseResult(SOURCE_MISLAKA, rejected=[rejection] if rejection else [])
+    return _extract(root)
 
+
+def _extract(root: etree._Element) -> ParseResult:
+    """Read a parsed document. ``parse_mislaka`` only calls this after XSD
+    validation; the validation report also runs it on a file that failed."""
     clients: dict[tuple[str, str], ParsedClient] = {}
     policies: dict[tuple[str, str], tuple[ParsedPolicy, str]] = {}
     rejected: list[RejectedRow] = []
@@ -546,7 +596,7 @@ def parse_mislaka(data: bytes) -> ParseResult:
                 rejected.append(RejectedRow(where, "missing_company"))
                 continue
             netunei = mutzar.find("NetuneiMutzar")
-            lakoach = netunei.find("YeshutLakoach")
+            lakoach = netunei.find("YeshutLakoach") if netunei is not None else None
             # None when the owner is a corporation, unidentified or has a bad ID.
             owner_identity, _ = _identity(
                 _text(lakoach, "SUG-MEZAHE-LAKOACH"), _text(lakoach, "MISPAR-ZIHUY-LAKOACH")

@@ -643,7 +643,7 @@
               </ChovotPigurim>
               <PerutHotzaot>
                 <HotzaotBafoalLehodeshDivoach>
-                  <SHEUR-DMEI-NIHUL-HAFKADA>0.00</SHEUR-DMEI-NIHUL-HAFKADA>
+                  <SHEUR-DMEI-NIHUL-HAFKADA>1.25</SHEUR-DMEI-NIHUL-HAFKADA>
                   <TOTAL-DMEI-NIHUL-HAFKADA>0.00</TOTAL-DMEI-NIHUL-HAFKADA>
                   <SHEUR-DMEI-NIHUL-TZVIRA>0.0000</SHEUR-DMEI-NIHUL-TZVIRA>
                   <TOTAL-DMEI-NIHUL-TZVIRA>0.00</TOTAL-DMEI-NIHUL-TZVIRA>
@@ -664,6 +664,25 @@
                     <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
                     <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
                     <SHEUR-DMEI-NIHUL>0.55</SHEUR-DMEI-NIHUL>
+                    <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
+                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
+                    <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
+                    <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>
+                    <SACH-DMEI-NIHUL-MASLUL xsi:nil="true"/>
+                    <DMEI-NIHUL-ACHERIM xsi:nil="true"/>
+                    <KENAS-MESHICHAT-KESAFIM xsi:nil="true"/>
+                    <KAYEMET-HATAVA xsi:nil="true"/>
+                    <SUG-HATAVA xsi:nil="true"/>
+                    <ACHOZ-HATAVA xsi:nil="true"/>
+                    <TAARICH-SIUM-HATAVA xsi:nil="true"/>
+                  </PerutMivneDmeiNihul>
+                  <PerutMivneDmeiNihul>
+                    <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
+                    <SUG-HOTZAA>2</SUG-HOTZAA>
+                    <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
+                    <SHEUR-DMEI-NIHUL>0.00</SHEUR-DMEI-NIHUL>
                     <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
                     <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
                     <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
@@ -1013,7 +1032,7 @@
                 <HotzaotBafoalLehodeshDivoach>
                   <SHEUR-DMEI-NIHUL-HAFKADA>0.00</SHEUR-DMEI-NIHUL-HAFKADA>
                   <TOTAL-DMEI-NIHUL-HAFKADA>0.00</TOTAL-DMEI-NIHUL-HAFKADA>
-                  <SHEUR-DMEI-NIHUL-TZVIRA>0.0000</SHEUR-DMEI-NIHUL-TZVIRA>
+                  <SHEUR-DMEI-NIHUL-TZVIRA>0.0500</SHEUR-DMEI-NIHUL-TZVIRA>
                   <TOTAL-DMEI-NIHUL-TZVIRA>0.00</TOTAL-DMEI-NIHUL-TZVIRA>
                   <SACH-DMEI-NIHUL-ACHERIM>0.00</SACH-DMEI-NIHUL-ACHERIM>
                   <HOTZOT-NIHUL-ASHKAOT xsi:nil="true"/>
@@ -1028,12 +1047,12 @@
                 <MivneDmeiNihul>
                   <PerutMivneDmeiNihul>
                     <GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>2</GOVA-DMEI-NIHUL-NIKBA-AL-PI-HOTZAOT-BAPOAL>
-                    <SUG-HOTZAA>1</SUG-HOTZAA>
+                    <SUG-HOTZAA>0</SUG-HOTZAA>
                     <KOD-MASLUL-DMEI-NIHUL xsi:nil="true"/>
                     <MEAFYENEI-MASLUL-DMEI-NIHUL xsi:nil="true"/>
-                    <SHEUR-DMEI-NIHUL>0.60</SHEUR-DMEI-NIHUL>
+                    <SHEUR-DMEI-NIHUL>0.00</SHEUR-DMEI-NIHUL>
                     <TAARICH-IDKUN-SHEUR-DNHL>20261031</TAARICH-IDKUN-SHEUR-DNHL>
-                    <DMEI-NIHUL-ACHIDIM>1</DMEI-NIHUL-ACHIDIM>
+                    <DMEI-NIHUL-ACHIDIM>0</DMEI-NIHUL-ACHIDIM>
                     <KOD-MASLUL-HASHKAA-BAAL-DMEI-NIHUL-YECHUDIIM xsi:nil="true"/>
                     <OFEN-HAFRASHA>0</OFEN-HAFRASHA>
                     <SCHUM-MAX-DNHL-HAFKADA xsi:nil="true"/>

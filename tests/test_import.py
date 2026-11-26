@@ -301,3 +301,21 @@ def test_distributor_mapping_screen_api():
     http.delete("/api/admin/distributors", params={"managing_company": row["managing_company"], "distributor_number": "D-42"},
                 headers=auth(ADMIN_A))
     assert http.get("/api/admin/distributors", headers=auth(ADMIN_A)).json() == []
+
+
+def test_fee_and_payout_sources_and_risk_premiums_are_stored(owner):
+    import_files(AGENT_A1, [fixture(ALON), fixture(GEFEN)])
+    fees = owner.execute(text(
+        "SELECT deposit_fee_pct, deposit_fee_source, accumulation_fee_pct, accumulation_fee_source"
+        " FROM analytics.policies")).all()
+    assert all((pct is None) == (source is None) for d, ds, a, as_ in fees for pct, source in ((d, ds), (a, as_)))
+    assert all(pct != 0 for d, _, a, _ in fees for pct in (d, a) if pct is not None)  # never 0
+    sources = {s for _, ds, _, as_ in fees for s in (ds, as_)}
+    assert sources == {"structure", "actual", None}
+    payouts = set(owner.execute(text("SELECT payout_type, payout_type_source FROM analytics.coverages")).all())
+    assert ("lump_sum", "file") in payouts or ("monthly", "file") in payouts
+    assert any(source == "default" for _, source in payouts)
+    assert all((kind is None) == (source is None) for kind, source in payouts)
+    risk = owner.execute(text(
+        "SELECT monthly_premium, monthly_deposit FROM analytics.policies WHERE product_type = 'ביטוח סיכון'")).all()
+    assert risk and all(premium is not None and deposit is None for premium, deposit in risk)

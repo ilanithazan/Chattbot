@@ -269,8 +269,8 @@ def _write_policy(conn: Connection, principal: Principal, client_token: str, pol
         "product": policy.product_type, "company": policy.managing_company, "status": policy.status,
         "bal": policy.balance, "dep": policy.monthly_deposit, "prem": policy.monthly_premium,
         "fd": policy.deposit_fee_pct, "fa": policy.accumulation_fee_pct,
-        "fds": getattr(policy, 'deposit_fee_source', None) if policy.deposit_fee_pct is not None else None,
-        "fas": getattr(policy, 'accumulation_fee_source', None) if policy.accumulation_fee_pct is not None else None,
+        "fds": policy.deposit_fee_source if policy.deposit_fee_pct is not None else None,
+        "fas": policy.accumulation_fee_source if policy.accumulation_fee_pct is not None else None,
         "track": policy.investment_track,
         "jm": policy.join_date.month if policy.join_date else None,
         "jy": policy.join_date.year if policy.join_date else None,
@@ -328,6 +328,6 @@ def _write_policy(conn: Connection, principal: Principal, client_token: str, pol
             ),
             {"p": token, "t": client_token, "a": principal.agency_id, "ct": cover.coverage_type,
              "amt": cover.amount, "pt": cover.payout_type,
-             "pts": getattr(cover, 'payout_type_source', None) if cover.payout_type else None},
+             "pts": cover.payout_type_source if cover.payout_type else None},
         )
     return "new" if created else "updated"

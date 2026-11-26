@@ -94,6 +94,23 @@ is never logged and is never cached, so it cannot cross agencies.
   (admin screen), otherwise to the uploader. Admins can reassign.
 - A fee the source does not give stays empty ("לא זמין"), never 0.
 
+## Checking a real file without sharing it
+
+Run on your own machine, on a real Mislaka or Har HaBituach file:
+
+```bash
+python scripts/validate_file.py PATH --out report.json
+```
+
+The report holds no values from the file: counts per element, code
+distributions (1-3 digit codes only), unknown codes, empty elements, how many
+policies have each field the import relies on, and rejected rows by reason and
+location. The file name is not in the report. Nothing is written to the
+database and nothing is sent anywhere. Read the report before sharing it.
+`--show-vocabulary` adds the distinct labels of the Har HaBituach category
+columns (branch, product, premium type); that version does contain cell values
+and says so at the top.
+
 ## Operations
 
 - **Feature flag, rate limit, daily spend limit**: one row per agency in

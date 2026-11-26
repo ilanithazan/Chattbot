@@ -174,23 +174,29 @@ def _xlsx_sheets(data: bytes) -> list[list[tuple[int, list[object]]]]:
         workbook.close()
 
 
-def _csv_rows(data: bytes) -> list[tuple[int, list[object]]]:
+def _decode_csv(data: bytes) -> tuple[str, str]:
+    """(text, encoding)."""
     if b"\x00" in data:
         raise _Unreadable
-    try:
-        text = data.decode("utf-8-sig")
-    except UnicodeDecodeError:
+    for encoding in ("utf-8-sig", "cp1255"):
         try:
-            text = data.decode("cp1255")
-        except UnicodeDecodeError as exc:
-            raise _Unreadable from exc
-    delimiter = ","
+            return data.decode(encoding), encoding
+        except UnicodeDecodeError:
+            continue
+    raise _Unreadable
+
+
+def _csv_delimiter(text: str) -> str:
     for line in text.splitlines()[:_HEADER_SEARCH_ROWS]:
         if COL_ID in line and COL_POLICY in line:
-            delimiter = max(",;\t", key=line.count)
-            break
+            return max(",;\t", key=line.count)
+    return ","
+
+
+def _csv_rows(data: bytes) -> list[tuple[int, list[object]]]:
+    text, _encoding = _decode_csv(data)
     try:
-        reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)
+        reader = csv.reader(io.StringIO(text, newline=""), delimiter=_csv_delimiter(text))
         return [(number, list(row)) for number, row in enumerate(reader, 1)]
     except csv.Error as exc:
         raise _Unreadable from exc
