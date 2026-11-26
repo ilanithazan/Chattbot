@@ -35,6 +35,7 @@ def check_question(
         ("israeli_id", patterns.find_israeli_ids(question)),
         ("phone", patterns.find_phones(question)),
         ("email", patterns.find_emails(question)),
+        ("full_date", patterns.find_full_dates(question)),
         ("known_value", known.find_values(question)),
     ):
         if spans:

@@ -34,6 +34,7 @@ class Settings:
     jwt_algorithm: str
     llm_model: str
     llm_max_tokens: int
+    llm_effort: str
     alert_webhook_url: str
 
     @property
@@ -68,6 +69,7 @@ def get_settings() -> Settings:
         jwt_secret=env.get("JWT_SECRET", ""),
         jwt_algorithm=env.get("JWT_ALGORITHM", "HS256"),
         llm_model=env.get("LLM_MODEL", "claude-sonnet-5-5"),
-        llm_max_tokens=int(env.get("LLM_MAX_TOKENS", "4096")),
+        llm_max_tokens=int(env.get("LLM_MAX_TOKENS", "16000")),
+        llm_effort=env.get("LLM_EFFORT", "medium"),
         alert_webhook_url=env.get("ALERT_WEBHOOK_URL", ""),
     )

@@ -11,7 +11,7 @@ from app.dlp.known import KnownIdentifiers
 class Finding:
     """What was found and where. Deliberately has no field for the value."""
 
-    kind: str  # israeli_id | phone | email | client_name | known_value
+    kind: str  # israeli_id | phone | email | full_date | client_name | known_value
     start: int
     end: int
 
@@ -34,6 +34,7 @@ class DlpScanner:
         findings = [Finding("israeli_id", s, e) for s, e in patterns.find_israeli_ids(text)]
         findings += [Finding("phone", s, e) for s, e in patterns.find_phones(text)]
         findings += [Finding("email", s, e) for s, e in patterns.find_emails(text)]
+        findings += [Finding("full_date", s, e) for s, e in patterns.find_full_dates(text)]
         findings += [Finding("known_value", s, e) for s, e in self.known.find_values(text)]
         findings += [Finding("client_name", h.start, h.end) for h in self.known.find_names(text)]
         return findings

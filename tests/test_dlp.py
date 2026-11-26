@@ -91,6 +91,22 @@ def test_email():
     assert patterns.find_emails("דמי ניהול @ 0.22%") == []
 
 
+@pytest.mark.parametrize(
+    "text", ["נולדה ב-1971-02-02", "02/02/1971", "2.2.71", "תאריך לידה: 02.02.1971.", "1971/2/2"]
+)
+def test_full_dates_are_found(text):
+    assert patterns.find_full_dates(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["הצטרפות 3/2012", "03-2012", "דמי ניהול 0.22-0.65%", "בשנים 2012-2018", "1.49% ו-0.22%",
+     "412345.67", "גרסה 45.13.2020", "2012-2018-2020"],
+)
+def test_month_year_and_ordinary_numbers_are_not_full_dates(text):
+    assert patterns.find_full_dates(text) == []
+
+
 # --- known identifiers -----------------------------------------------------
 
 CLIENTS = [
@@ -157,6 +173,7 @@ def test_scanner_reports_kinds_and_never_values():
     text = f"דנה סינתטי {VALID_ID} 052-5550001 synthetic1@example.test"
     kinds = {f.kind for f in scanner.scan(text)}
     assert kinds == {"client_name", "israeli_id", "phone", "email", "known_value"}
+    assert {f.kind for f in scanner.scan("נולדה ב-1971-02-02")} == {"full_date"}
     with pytest.raises(DlpBlocked) as exc:
         scanner.assert_clean(text, "outgoing")
     for secret in ("דנה", "סינתטי", VALID_ID, "5550001", "example.test"):
@@ -178,6 +195,7 @@ A, B = "client_aaaaaaaaaaaa", "client_bbbbbbbbbbbb"
         ("תתקשר ל-052-5550001", "phone"),
         ("המייל שלו x@example.test", "email"),
         ("מה קורה בפוליסה 7700000111", "known_value"),
+        ("היא נולדה ב-02/02/1971, מתי הפרישה?", "full_date"),
         ("מה היתרה של דנה?", "ambiguous_client_name"),
         ("מה היתרה של דנה בדיוני?", "name_of_unselected_client"),
     ],

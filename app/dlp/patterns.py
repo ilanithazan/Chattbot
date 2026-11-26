@@ -19,6 +19,10 @@ _MAX_GROUPS = 24
 _PHONE = re.compile(
     rf"(?<!\d)(?:\+?972{_SEP}?0?|0)(?:[57]\d|[23489]){_SEP}?\d{{3}}{_SEP}?\d{{4}}(?!\d)"
 )
+# A full calendar date (day, month and year). Only month/year may leave the
+# server, so a full date is treated as an identifier (it may be a birth date).
+_DATE_DMY = re.compile(r"(?<!\d)(\d{1,2})([./\-])(\d{1,2})\2(\d{4}|\d{2})(?![\d])")
+_DATE_YMD = re.compile(r"(?<!\d)((?:19|20)\d{2})([./\-])(\d{1,2})\2(\d{1,2})(?![\d])")
 _EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")
 
 
@@ -69,3 +73,15 @@ def find_phones(text: str) -> list[Span]:
 
 def find_emails(text: str) -> list[Span]:
     return [m.span() for m in _EMAIL.finditer(text)]
+
+
+def find_full_dates(text: str) -> list[Span]:
+    text = ascii_digits(text)
+    spans = []
+    for m in _DATE_DMY.finditer(text):
+        if 1 <= int(m.group(1)) <= 31 and 1 <= int(m.group(3)) <= 12:
+            spans.append(m.span())
+    for m in _DATE_YMD.finditer(text):
+        if 1 <= int(m.group(3)) <= 12 and 1 <= int(m.group(4)) <= 31:
+            spans.append(m.span())
+    return spans

@@ -118,3 +118,17 @@ def test_dlp_blocklist_covers_the_whole_agency_and_only_it():
             assert scanner.scan(f"טקסט {value} טקסט"), value
     # Another agency's names are not in this agency's list.
     assert [f for f in scanner.scan(foreign.full_name) if f.kind == "client_name"] == []
+
+
+def test_tokens_never_look_like_numbers():
+    """A random token must not be able to trip the ID or phone detectors."""
+    import re
+
+    from app.dlp.scanner import DlpScanner
+    from app.vault.tokens import new_policy_token
+
+    scanner = DlpScanner()
+    for _ in range(5000):
+        for token in (new_client_token(), new_policy_token()):
+            assert not re.search(r"\d{5}", token) and token[-1] in "abcdef"
+            assert scanner.scan(f"{token} 2012") == []
