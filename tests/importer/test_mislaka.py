@@ -12,7 +12,7 @@ from lxml import etree
 from app.dlp.israeli_id import is_valid_israeli_id
 from app.importer import mislaka
 from app.importer.mislaka import detect_schema, parse_mislaka
-from app.importer.model import REJECTION_REASONS, ParsedCoverage, RejectedRow
+from app.importer.model import REJECTION_REASONS, ParsedClient, ParsedCoverage, ParsedOwner, RejectedRow
 from tests.importer import FIXTURES, ROOT, load_generator
 
 gen = load_generator()
@@ -105,8 +105,21 @@ def test_insurance_company_file():
     result = parse_mislaka(read("hevrotbituah_alon.xml"))
     assert result.source == "mislaka"
     assert result.rejected == []
-    assert [c.id_number for c in result.clients] == [DANA, YOAV]
-    assert len(result.policies) == 3
+    assert [(c.id_type, c.id_number) for c in result.clients] == [
+        ("israeli_id", DANA),
+        ("israeli_id", YOAV),
+        ("israeli_id", MICHAL),
+    ]
+    assert [p.policy_number for p in result.policies] == [
+        "AL-1000001",
+        "AL-2000002",
+        "AL-1000003",
+        "AL-3000004",
+        "AL-3000005",
+    ]
+    assert {p.client_id_type for p in result.policies} == {"israeli_id"}
+    assert {p.distributor_number for p in result.policies} == {"D-42"}  # MPR-MEFITZ-BE-YATZRAN
+    assert all(p.monthly_premium is None for p in result.policies)
 
     dana = result.clients[0]
     assert (dana.first_name, dana.last_name) == ("דנה", "בדיקה")
@@ -120,6 +133,7 @@ def test_insurance_company_file():
 
     managers = by_number(result, "AL-1000001")
     assert managers.client_id_number == DANA
+    assert managers.owner is None  # the owner is the insured
     assert managers.managing_company == "אלון חברה לביטוח"
     assert managers.product_type == "ביטוח מנהלים"
     assert managers.status == "פעיל"
@@ -131,8 +145,9 @@ def test_insurance_company_file():
     assert managers.join_date == date(2015, 6, 1)
     assert managers.agent_license == gen.AGENT_LICENSE
     assert managers.coverages == [
-        ParsedCoverage("מוות", Decimal("500000.00")),  # basic cover: SCHUM-BITUAH-LEMAVET
-        ParsedCoverage("אובדן כושר עבודה", Decimal("12000.00")),
+        ParsedCoverage("מוות", Decimal("500000.00"), "lump_sum"),  # basic cover: SCHUM-BITUAH-LEMAVET
+        ParsedCoverage("אובדן כושר עבודה", Decimal("12000.00"), "monthly"),
+        ParsedCoverage("מחלות קשות", Decimal(gen.CRITICAL_ILLNESS_SUM), "lump_sum"),
     ]
 
     risk = by_number(result, "AL-2000002")
@@ -141,7 +156,10 @@ def test_insurance_company_file():
     assert risk.balance is None
     assert risk.monthly_deposit == Decimal("180.00")  # 2160.00 a year / 12
     assert risk.investment_track is None
-    assert risk.coverages == [ParsedCoverage("מוות", Decimal("1000000.00"))]
+    # no fee rows in the structure block: None, although the file has the
+    # mandatory "actual charge" elements filled with 0.00
+    assert risk.deposit_fee_pct is None and risk.accumulation_fee_pct is None
+    assert risk.coverages == [ParsedCoverage("מוות", Decimal("1000000.00"), "lump_sum")]
     assert risk.agent_license is None
 
     savings = by_number(result, "AL-1000003")
@@ -149,35 +167,131 @@ def test_insurance_company_file():
     assert savings.status == "לא פעיל"
     assert savings.balance == Decimal("45000.00")
     assert savings.monthly_deposit is None  # frozen: the 2019 deposit is not a monthly deposit
+    assert savings.deposit_fee_pct is None
     assert savings.accumulation_fee_pct == Decimal("1.20")
     assert savings.coverages == []  # the savings component is not a cover
+
+
+def test_corporate_owner_policy_goes_to_the_insured_and_owner_is_dropped():
+    data = read("hevrotbituah_alon.xml")
+    for value in (gen.CORPORATE_OWNER_ID, gen.CORPORATE_OWNER_NAME, gen.CORPORATE_OWNER_EMAIL):
+        assert value in data.decode("utf-8")
+    result = parse_mislaka(data)
+    policy = by_number(result, "AL-3000004")
+    assert (policy.client_id_type, policy.client_id_number) == ("israeli_id", YOAV)
+    assert policy.owner is None
+    assert policy.product_type == "ביטוח מנהלים"
+    assert (policy.deposit_fee_pct, policy.accumulation_fee_pct) == (Decimal("4.00"), Decimal("0.90"))
+    assert policy.coverages == [ParsedCoverage("מוות", Decimal("250000.00"), "lump_sum")]
+    text = repr(result)
+    for value in (gen.CORPORATE_OWNER_ID, gen.CORPORATE_OWNER_NAME, gen.CORPORATE_OWNER_EMAIL):
+        assert value not in text
+
+
+def test_owner_who_is_another_person_is_linked_and_insured_has_only_an_id():
+    result = parse_mislaka(read("hevrotbituah_alon.xml"))
+    policy = by_number(result, "AL-3000005")
+    assert (policy.client_id_type, policy.client_id_number) == ("israeli_id", MICHAL)
+    assert policy.owner == ParsedOwner(id_number=DANA, id_type="israeli_id", name="דנה בדיקה")
+    assert policy.coverages == [
+        ParsedCoverage("מוות", Decimal("400000.00"), "lump_sum"),
+        ParsedCoverage("שחרור מתשלום", Decimal("95.00"), None),  # the file says "other": unknown
+    ]
+    # The schema has no name, contact details or date of birth for an insured
+    # who is not the owner, and the owner's details must not be used for her.
+    michal = next(c for c in result.clients if c.id_number == MICHAL)
+    assert michal == ParsedClient(id_number=MICHAL, id_type="israeli_id")
+    # Dana still gets her own details from the products she owns and is insured in.
+    assert next(c for c in result.clients if c.id_number == DANA).first_name == "דנה"
+
+
+def test_details_come_from_another_product_of_the_same_file_when_available():
+    """Yoav is the insured of a corporate-owned policy and the owner of his own."""
+    result = parse_mislaka(read("hevrotbituah_alon.xml"))
+    yoav = next(c for c in result.clients if c.id_number == YOAV)
+    assert (yoav.first_name, yoav.last_name, yoav.phone) == ("יואב", "דוגמה", "052-5550102")
+
+
+def test_passport_member():
+    data = read("kupotgemel_gefen.xml")
+    assert gen.PASSPORT_RAW.encode() in data and gen.PASSPORT.encode() not in data
+    result = parse_mislaka(data)
+    client = result.clients[-1]
+    assert (client.id_type, client.id_number) == ("passport", gen.PASSPORT)  # trimmed, upper case
+    assert (client.first_name, client.last_name) == ("נועם", "אורח")
+    assert client.date_of_birth == date(1990, 9, 9)
+    assert client.email == "noam.oreach@example.test"
+    policy = by_number(result, "GF-555005")
+    assert (policy.client_id_type, policy.client_id_number) == ("passport", gen.PASSPORT)
+    assert policy.owner is None
+    assert policy.product_type == "קופת גמל"
+    assert policy.balance == Decimal("17500.00")
+    assert policy.monthly_deposit == Decimal("650.00")
+
+
+def test_passport_owner_of_another_persons_policy():
+    data = read("hevrotbituah_alon.xml").decode("utf-8")
+    start = data.index("<MISPAR-POLISA-O-HESHBON>AL-3000005")
+    block_start = data.rindex("<YeshutLakoach>", 0, start)
+    block = data[block_start:start]
+    changed_block = block.replace(
+        "<SUG-MEZAHE-LAKOACH>1</SUG-MEZAHE-LAKOACH>", "<SUG-MEZAHE-LAKOACH>2</SUG-MEZAHE-LAKOACH>"
+    ).replace(f"<MISPAR-ZIHUY-LAKOACH>{DANA}<", "<MISPAR-ZIHUY-LAKOACH> ab123456 <")
+    assert changed_block != block
+    result = parse_mislaka((data[:block_start] + changed_block + data[start:]).encode("utf-8"))
+    assert result.rejected == []
+    assert by_number(result, "AL-3000005").owner == ParsedOwner("AB123456", "passport", "דנה בדיקה")
+
+
+def test_payout_type_falls_back_to_the_coverage_type_when_the_file_does_not_say():
+    data = read("hevrotbituah_alon.xml")
+    stated = b"<OFEN-TASHLUM-SCHUM-BITUACH>"
+    assert data.count(stated + b"1<") and data.count(stated + b"2<")
+    changed = data.replace(stated + b"1<", stated + b"5<").replace(stated + b"2<", stated + b"3<")
+    assert detect_schema(changed) == "hevrotbituah"
+    covers = by_number(parse_mislaka(changed), "AL-1000001").coverages
+    assert [(c.coverage_type, c.payout_type) for c in covers] == [
+        ("מוות", "lump_sum"),
+        ("אובדן כושר עבודה", "monthly"),
+        ("מחלות קשות", "lump_sum"),
+    ]
+    # and the file wins over the default when it does say
+    flipped = data.replace(stated + b"2<", stated + b"1<")
+    covers = by_number(parse_mislaka(flipped), "AL-1000001").coverages
+    assert covers[1] == ParsedCoverage("אובדן כושר עבודה", Decimal("12000.00"), "lump_sum")
 
 
 def test_provident_fund_file():
     result = parse_mislaka(read("kupotgemel_gefen.xml"))
     assert result.rejected == []
-    assert [c.id_number for c in result.clients] == [DANA, YOAV, MICHAL]
+    assert [c.id_number for c in result.clients] == [DANA, YOAV, MICHAL, gen.PASSPORT]
     assert [(p.policy_number, p.product_type, p.status) for p in result.policies] == [
         ("GF-555001", "קרן השתלמות", "פעיל"),
         ("GF-555002", "קופת גמל", "לא פעיל"),
         ("GF-555003", "קופת גמל להשקעה", "פעיל"),
         ("GF-555004", "קרן השתלמות", "לא פעיל"),
+        ("GF-555005", "קופת גמל", "פעיל"),
     ]
     assert {p.managing_company for p in result.policies} == {"גפן גמל והשתלמות"}
 
     study = by_number(result, "GF-555001")
     assert study.balance == Decimal("88000.00")
     assert study.monthly_deposit == Decimal("1571.00")
-    assert study.deposit_fee_pct == Decimal("0")
+    assert study.deposit_fee_pct == Decimal("0")  # a real 0 in the fee structure stays 0
+    assert study.deposit_fee_pct is not None
     assert study.accumulation_fee_pct == Decimal("0.70")
     assert study.investment_track == "השתלמות כללי"
     assert study.join_date == date(2018, 9, 1)
-    assert study.coverages == [ParsedCoverage("מוות", Decimal("100000.00"))]  # group cover
+    assert study.coverages == [  # group cover: no payout element, the type decides
+        ParsedCoverage("מוות", Decimal("100000.00"), "lump_sum"),
+        ParsedCoverage("מחלות קשות", Decimal(gen.CRITICAL_ILLNESS_SUM), "lump_sum"),
+    ]
     assert study.agent_license == gen.AGENT_LICENSE
 
     blocked = by_number(result, "GF-555002")
     assert blocked.balance == Decimal("230500.10")
     assert blocked.monthly_deposit is None
+    assert blocked.deposit_fee_pct is None  # no deposit fee row: None, not 0
 
     investment = by_number(result, "GF-555003")
     assert investment.monthly_deposit == Decimal("500.00")  # the one-off 7000.00 is not counted
@@ -206,8 +320,8 @@ def test_new_pension_fund_file_with_two_managing_companies():
     assert dana.investment_track == "מסלול לבני 50 ומטה"
     assert dana.join_date == date(2012, 3, 1)
     assert dana.coverages == [
-        ParsedCoverage("נכות", Decimal("9000.00")),
-        ParsedCoverage("שארים", Decimal("7200.00")),
+        ParsedCoverage("נכות", Decimal("9000.00"), "monthly"),
+        ParsedCoverage("שארים", Decimal("7200.00"), "monthly"),
     ]
 
     yoav = by_number(result, "BR-900002")
@@ -243,8 +357,8 @@ def test_old_pension_fund_file():
     assert policy.investment_track is None
     assert policy.join_date == date(1988, 4, 1)
     assert policy.coverages == [
-        ParsedCoverage("מוות ואובדן כושר עבודה", Decimal("6500.00")),
-        ParsedCoverage("שארים", Decimal("3900.00")),
+        ParsedCoverage("מוות ואובדן כושר עבודה", Decimal("6500.00"), "monthly"),
+        ParsedCoverage("שארים", Decimal("3900.00"), "monthly"),
     ]
 
 
@@ -252,6 +366,7 @@ def test_id_with_extra_leading_zeros_is_normalised():
     padded = read("karnotpensiavatikot_dekel.xml").replace(MICHAL.encode(), b"0000000" + MICHAL.encode())
     result = parse_mislaka(padded)
     assert [c.id_number for c in result.clients] == [MICHAL]
+    assert result.clients[0].first_name == "מיכל"  # owner and insured still recognised as one person
     assert result.policies[0].client_id_number == MICHAL
 
 
@@ -260,13 +375,13 @@ def test_id_with_extra_leading_zeros_is_normalised():
 
 def test_dirty_file_rejections():
     result = parse_mislaka(read("kupotgemel_dirty.xml"))
-    product = "YeshutYatzran[1]/Mutzarim/Mutzar[{}]"
+    policy = "YeshutYatzran[1]/Mutzarim/Mutzar[{}]/HeshbonotOPolisot/HeshbonOPolisa[{}]"
     assert result.rejected == [
-        RejectedRow(product.format(1) + "/NetuneiMutzar/YeshutLakoach", "missing_id"),
-        RejectedRow(product.format(2) + "/NetuneiMutzar/YeshutLakoach", "invalid_id_check_digit"),
-        RejectedRow(product.format(3) + "/NetuneiMutzar/YeshutLakoach", "unsupported_id_type"),
-        RejectedRow(product.format(4) + "/HeshbonotOPolisot/HeshbonOPolisa[1]", "missing_policy_number"),
-        RejectedRow(product.format(4) + "/HeshbonotOPolisot/HeshbonOPolisa[2]", "duplicate_policy"),
+        RejectedRow(policy.format(1, 1) + "/NetuneiAmitOmevutach", "missing_id"),
+        RejectedRow(policy.format(2, 1) + "/NetuneiAmitOmevutach", "invalid_id_check_digit"),
+        RejectedRow(policy.format(3, 1) + "/NetuneiAmitOmevutach", "unsupported_id_type"),  # classified
+        RejectedRow(policy.format(4, 1), "missing_policy_number"),
+        RejectedRow(policy.format(4, 2), "duplicate_policy"),
     ]
     assert [c.id_number for c in result.clients] == [DANA]
     assert [p.policy_number for p in result.policies] == ["GF-DUP-1", "GF-OK-9"]
@@ -279,7 +394,7 @@ def test_dirty_file_rejections():
 def test_rejections_never_carry_a_value():
     results = [parse_mislaka(read(n)) for n in ("kupotgemel_dirty.xml", gen.SCHEMA_INVALID_FILE)]
     text = " ".join(f"{r.location} {r.reason}" for result in results for r in result.rejected)
-    for value in (DANA, YOAV, MICHAL, gen.INVALID_ID, "P5550001", "GF-DUP-1", "GF-BAD", "דנה", "בדיקה", "052"):
+    for value in (DANA, YOAV, MICHAL, gen.INVALID_ID, "C5550001", "GF-DUP-1", "GF-BAD", "דנה", "בדיקה", "052"):
         assert value not in text
     assert {r.reason for result in results for r in result.rejected} <= REJECTION_REASONS
 
@@ -383,8 +498,6 @@ def test_planted_health_and_free_text_values_never_reach_the_result(name):
         gen.SENTINEL_CLAIM,
         gen.SENTINEL_LOADING,
         gen.SENTINEL_DISABILITY_PCT,
-        gen.SENTINEL_CRITICAL_ILLNESS_SUM,
-        "מחלות קשות",
         gen.EMPLOYER_NAME,
         gen.EMPLOYER_ID,
         "SENTINEL",
@@ -400,14 +513,12 @@ def test_the_sentinels_really_are_in_the_file():
         gen.SENTINEL_CLAIM,
         f"<SHEUR-TOSEFET>{gen.SENTINEL_LOADING}</SHEUR-TOSEFET>",
         f"<ACHUZ-NECHUT>{gen.SENTINEL_DISABILITY_PCT}</ACHUZ-NECHUT>",
-        f"<SCHUM-BITUACH>{gen.SENTINEL_CRITICAL_ILLNESS_SUM}</SCHUM-BITUACH>",
         "<KOD-ISHUN>1</KOD-ISHUN>",
         "<SUG-HACHRAGA>1</SUG-HACHRAGA>",
         "<IND-CHITUM>1</IND-CHITUM>",
         gen.EMPLOYER_NAME,
     ):
         assert value in data
-    assert gen.SENTINEL_CRITICAL_ILLNESS_SUM in read("kupotgemel_gefen.xml").decode("utf-8")
 
 
 def test_changing_health_elements_does_not_change_the_result():

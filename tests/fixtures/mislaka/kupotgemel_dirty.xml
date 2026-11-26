@@ -452,7 +452,7 @@
             <KISUY-ISHY-KVOZATI xsi:nil="true"/>
             <NetuneiAmitOmevutach>
               <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
-              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+              <MISPAR-ZIHUY>200000090</MISPAR-ZIHUY>
             </NetuneiAmitOmevutach>
             <NetuneiSheerim/>
             <PerutShiabudIkul>
@@ -713,8 +713,8 @@
             <HEAROT xsi:nil="true"/>
           </YeshutMaasik>
           <YeshutLakoach>
-            <SUG-MEZAHE-LAKOACH>2</SUG-MEZAHE-LAKOACH>
-            <MISPAR-ZIHUY-LAKOACH>P5550001</MISPAR-ZIHUY-LAKOACH>
+            <SUG-MEZAHE-LAKOACH>1</SUG-MEZAHE-LAKOACH>
+            <MISPAR-ZIHUY-LAKOACH>200000024</MISPAR-ZIHUY-LAKOACH>
             <SHEM-PRATI>יואב</SHEM-PRATI>
             <SHEM-MISHPACHA-KODEM xsi:nil="true"/>
             <SHEM-MISHPACHA>דוגמה</SHEM-MISHPACHA>
@@ -771,8 +771,8 @@
             <KAYAM-KISUY-HIZONI>2</KAYAM-KISUY-HIZONI>
             <KISUY-ISHY-KVOZATI xsi:nil="true"/>
             <NetuneiAmitOmevutach>
-              <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
-              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+              <KOD-ZIHUY-LAKOACH>3</KOD-ZIHUY-LAKOACH>
+              <MISPAR-ZIHUY>C5550001</MISPAR-ZIHUY>
             </NetuneiAmitOmevutach>
             <NetuneiSheerim/>
             <PerutShiabudIkul>
@@ -1092,7 +1092,7 @@
             <KISUY-ISHY-KVOZATI xsi:nil="true"/>
             <NetuneiAmitOmevutach>
               <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
-              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+              <MISPAR-ZIHUY>200000016</MISPAR-ZIHUY>
             </NetuneiAmitOmevutach>
             <NetuneiSheerim/>
             <PerutShiabudIkul>
@@ -1345,7 +1345,7 @@
             <KISUY-ISHY-KVOZATI xsi:nil="true"/>
             <NetuneiAmitOmevutach>
               <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
-              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+              <MISPAR-ZIHUY>200000016</MISPAR-ZIHUY>
             </NetuneiAmitOmevutach>
             <NetuneiSheerim/>
             <PerutShiabudIkul>
@@ -1598,7 +1598,7 @@
             <KISUY-ISHY-KVOZATI xsi:nil="true"/>
             <NetuneiAmitOmevutach>
               <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
-              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+              <MISPAR-ZIHUY>200000016</MISPAR-ZIHUY>
             </NetuneiAmitOmevutach>
             <NetuneiSheerim/>
             <PerutShiabudIkul>
@@ -1851,7 +1851,7 @@
             <KISUY-ISHY-KVOZATI xsi:nil="true"/>
             <NetuneiAmitOmevutach>
               <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
-              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+              <MISPAR-ZIHUY>200000016</MISPAR-ZIHUY>
             </NetuneiAmitOmevutach>
             <NetuneiSheerim/>
             <PerutShiabudIkul>

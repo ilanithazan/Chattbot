@@ -8,6 +8,7 @@ from app.importer.mislaka import parse_mislaka
 from app.importer.model import (
     ParsedClient,
     ParsedCoverage,
+    ParsedOwner,
     ParsedPolicy,
     ParseResult,
     RejectedRow,
@@ -16,6 +17,7 @@ from app.importer.model import (
 __all__ = [
     "ParsedClient",
     "ParsedCoverage",
+    "ParsedOwner",
     "ParsedPolicy",
     "ParseResult",
     "RejectedRow",

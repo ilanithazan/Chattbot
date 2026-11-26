@@ -4,11 +4,18 @@
 hardened lxml parser, validated against one of the four official XSDs in
 docs/specs/mislaka and reduced to the fields listed in docs/field-mapping.md.
 
-Only the elements named in this module are ever read. Health and medical
-underwriting elements (smoking, underwriting, exclusions, medical loadings,
-claims, occupation and hobbies), free text remarks, employer details,
-beneficiaries, survivors and loans are never read, so they cannot reach a
-``ParseResult``.
+Only the elements named in this module are ever read. Medical underwriting
+elements (smoking, underwriting, exclusions, medical loadings, claims,
+occupation and hobbies), free text remarks, employer details, beneficiaries,
+survivors and loans are never read, so they cannot reach a ``ParseResult``.
+A critical illness cover is imported as a cover type with its amount, like
+any other cover.
+
+A policy is attached to its insured person / fund member
+(``NetuneiAmitOmevutach``), not to the policy owner (``YeshutLakoach``). The
+schema gives only an identifier for the insured: name, contact details and
+date of birth exist for the owner alone, so they are filled in only when the
+owner is the insured.
 
 Rejections carry an element path and a reason category, never a value.
 """
@@ -26,6 +33,7 @@ from app.dlp.israeli_id import is_valid_israeli_id
 from app.importer.model import (
     COVERAGE_ACCIDENTAL_DEATH,
     COVERAGE_ACCIDENTAL_DISABILITY,
+    COVERAGE_CRITICAL_ILLNESS,
     COVERAGE_DEATH,
     COVERAGE_DEATH_AND_INCAPACITY,
     COVERAGE_DISABILITY,
@@ -35,11 +43,16 @@ from app.importer.model import (
     COVERAGE_WORK_INCAPACITY,
     GENDER_FEMALE,
     GENDER_MALE,
+    ID_ISRAELI,
+    ID_PASSPORT,
+    PAYOUT_LUMP_SUM,
+    PAYOUT_MONTHLY,
     SOURCE_MISLAKA,
     STATUS_ACTIVE,
     STATUS_INACTIVE,
     ParsedClient,
     ParsedCoverage,
+    ParsedOwner,
     ParsedPolicy,
     ParseResult,
     RejectedRow,
@@ -92,8 +105,11 @@ MARITAL_STATUSES = {
     "6": "ידוע/ה בציבור",
 }
 
+# NetuneiAmitOmevutach/KOD-ZIHUY-LAKOACH and YeshutLakoach/SUG-MEZAHE-LAKOACH.
+# Anything else (classified, corporation, other) is not a person we can identify.
+ID_TYPES = {"1": ID_ISRAELI, "2": ID_PASSPORT}
+
 # Kisuim/ZihuiKisui/PirteiKisuiBeMutzar/SUG-KISUY-BITOCHI.
-# 7 (מחלות קשות, critical illness) is a health cover: never imported.
 # 8 (תוכנית משולבת חיסכון) is the savings component, not a risk cover.
 COVERAGE_TYPES = {
     "1": COVERAGE_DEATH,
@@ -102,20 +118,40 @@ COVERAGE_TYPES = {
     "4": COVERAGE_ACCIDENTAL_DISABILITY,
     "5": COVERAGE_WORK_INCAPACITY,
     "6": COVERAGE_PREMIUM_WAIVER,
+    "7": COVERAGE_CRITICAL_ILLNESS,
     "9": COVERAGE_DEATH_AND_INCAPACITY,  # old pension funds only
     "10": COVERAGE_OTHER,
 }
 
 # PerutMitryot/KOD-SUG-MUTZAR-BITUACH (group cover bought by the fund).
-# The numbering differs from SUG-KISUY-BITOCHI. 6 (מחלות קשות): never imported.
+# The numbering differs from SUG-KISUY-BITOCHI.
 UMBRELLA_COVERAGE_TYPES = {
     "1": COVERAGE_DEATH,
     "2": COVERAGE_DISABILITY,
     "3": COVERAGE_ACCIDENTAL_DEATH,
     "4": COVERAGE_ACCIDENTAL_DISABILITY,
     "5": COVERAGE_WORK_INCAPACITY,
+    "6": COVERAGE_CRITICAL_ILLNESS,
     "7": COVERAGE_OTHER,
     "8": COVERAGE_PREMIUM_WAIVER,
+}
+
+# PirteiKisuiBeMutzar/OFEN-TASHLUM-SCHUM-BITUACH: how the insured amount is paid.
+# 3 (periodic payments), 4 (other) and 5 (capital + annuity) do not say.
+PAYOUT_BY_CODE = {"1": PAYOUT_LUMP_SUM, "2": PAYOUT_MONTHLY}
+
+# Used when the file does not say (the codes above, or a group cover, which has
+# no such element): insured sums are paid once, income replacement monthly.
+# Old pension funds (death + work incapacity) pay pensions only.
+PAYOUT_BY_COVERAGE = {
+    COVERAGE_DEATH: PAYOUT_LUMP_SUM,
+    COVERAGE_ACCIDENTAL_DEATH: PAYOUT_LUMP_SUM,
+    COVERAGE_CRITICAL_ILLNESS: PAYOUT_LUMP_SUM,
+    COVERAGE_DISABILITY: PAYOUT_LUMP_SUM,
+    COVERAGE_ACCIDENTAL_DISABILITY: PAYOUT_LUMP_SUM,
+    COVERAGE_WORK_INCAPACITY: PAYOUT_MONTHLY,
+    COVERAGE_DEATH_AND_INCAPACITY: PAYOUT_MONTHLY,
+    # COVERAGE_PREMIUM_WAIVER, COVERAGE_OTHER: unknown
 }
 
 # NetuneiGvia/TADIRUT-TASHLUM -> months covered by one payment. 5 = one-off.
@@ -260,10 +296,26 @@ def _normalise_id(raw: str) -> str:
     return raw
 
 
+def _identity(type_code: str | None, raw: str | None) -> tuple[tuple[str, str] | None, str | None]:
+    """((id_type, id_number), None) for a person, else (None, reason)."""
+    if raw is None:
+        return None, "missing_id"
+    id_type = ID_TYPES.get(type_code or "")
+    if id_type is None:
+        return None, "unsupported_id_type"
+    if id_type == ID_PASSPORT:
+        return (ID_PASSPORT, raw.upper()), None
+    id_number = _normalise_id(raw)
+    if not is_valid_israeli_id(id_number):
+        return None, "invalid_id_check_digit"
+    return (ID_ISRAELI, id_number), None
+
+
 # --- extraction -------------------------------------------------------------
 
 
-def _client(lakoach: etree._Element, id_number: str) -> ParsedClient:
+def _client(lakoach: etree._Element, id_type: str, id_number: str) -> ParsedClient:
+    """Details of the owner block; only used when the owner is the insured."""
     street = _text(lakoach, "SHEM-RECHOV")
     house = _text(lakoach, "MISPAR-BAIT")
     flat = _text(lakoach, "MISPAR-DIRA")
@@ -285,7 +337,13 @@ def _client(lakoach: etree._Element, id_number: str) -> ParsedClient:
         gender=GENDERS.get(_text(lakoach, "MIN") or ""),
         marital_status=MARITAL_STATUSES.get(_text(lakoach, "MATZAV-MISHPACHTI") or ""),
         num_children=_int(lakoach, "MISPAR-YELADIM"),
+        id_type=id_type,
     )
+
+
+def _owner(lakoach: etree._Element, identity: tuple[str, str]) -> ParsedOwner:
+    name = " ".join(p for p in (_text(lakoach, "SHEM-PRATI"), _text(lakoach, "SHEM-MISHPACHA")) if p)
+    return ParsedOwner(id_number=identity[1], id_type=identity[0], name=name or None)
 
 
 def _merge(first: ParsedClient, later: ParsedClient) -> ParsedClient:
@@ -342,28 +400,20 @@ def _monthly_deposit(policy: etree._Element) -> Decimal | None:
 
 
 def _fees(policy: etree._Element) -> tuple[Decimal | None, Decimal | None]:
-    """(deposit fee %, accumulation fee %), both yearly rates as set for the
-    client in the fee structure block; the highest when several rows exist."""
-    structure: dict[str, list[Decimal]] = {"1": [], "2": []}
+    """(deposit fee %, accumulation fee %): the yearly rates set for the client
+    in the fee structure block, the highest when several rows exist.
+
+    None when the block has no row of that kind. The "actual charges this
+    month" block is not used: its elements are mandatory in three of the four
+    schemas, so a 0 there can be a filler and must not stand in for a fee.
+    """
+    rates: dict[str, list[Decimal]] = {"1": [], "2": []}
     for row in policy.iterfind("PirteiTaktziv/PerutHotzaot/MivneDmeiNihul/PerutMivneDmeiNihul"):
         kind = _text(row, "SUG-HOTZAA")  # 1 = from accumulation, 2 = from deposit
         rate = _decimal(row, "SHEUR-DMEI-NIHUL")
-        if kind in structure and rate is not None:
-            structure[kind].append(rate)
-
-    actual_deposit: list[Decimal] = []
-    actual_accumulation: list[Decimal] = []
-    for row in policy.iterfind("PirteiTaktziv/PerutHotzaot/HotzaotBafoalLehodeshDivoach"):
-        rate = _decimal(row, "SHEUR-DMEI-NIHUL-HAFKADA")
-        if rate is not None:
-            actual_deposit.append(rate)
-        monthly = _decimal(row, "SHEUR-DMEI-NIHUL-TZVIRA")  # monthly rate actually charged
-        if monthly is not None:
-            actual_accumulation.append((monthly * 12).quantize(Decimal("0.0001"), ROUND_HALF_UP))
-
-    deposit = structure["2"] or actual_deposit
-    accumulation = structure["1"] or actual_accumulation
-    return (max(deposit) if deposit else None, max(accumulation) if accumulation else None)
+        if kind in rates and rate is not None:
+            rates[kind].append(rate)
+    return (max(rates["2"]) if rates["2"] else None, max(rates["1"]) if rates["1"] else None)
 
 
 def _investment_track(policy: etree._Element) -> str | None:
@@ -385,8 +435,8 @@ def _positive(amount: Decimal | None) -> Decimal | None:
 
 
 def _coverages(policy: etree._Element) -> list[ParsedCoverage]:
-    """Type and amount only. Underwriting, smoking, exclusions, loadings,
-    occupation and beneficiaries in the same blocks are not read."""
+    """Type, amount and how it is paid. Underwriting, smoking, exclusions,
+    loadings, occupation and beneficiaries in the same blocks are not read."""
     found: list[ParsedCoverage] = []
     for kisui in policy.iterfind("Kisuim/ZihuiKisui"):
         details = kisui.find("PirteiKisuiBeMutzar")
@@ -400,28 +450,38 @@ def _coverages(policy: etree._Element) -> list[ParsedCoverage]:
                     amount = _positive(
                         _decimal(kisui.find("SchumeiBituahYesodi"), "SCHUM-BITUAH-LEMAVET")
                     )
-                found.append(ParsedCoverage(coverage_type, amount))
+                payout = PAYOUT_BY_CODE.get(
+                    _text(details, "OFEN-TASHLUM-SCHUM-BITUACH") or ""
+                ) or PAYOUT_BY_COVERAGE.get(coverage_type)
+                found.append(ParsedCoverage(coverage_type, amount, payout))
         pension = kisui.find("KisuiBKerenPensia")
-        if pension is not None:
+        if pension is not None:  # pension fund covers are monthly pensions
             disability = _positive(_decimal(pension, "SACH-PENSIAT-NECHUT"))
             if disability is not None:
-                found.append(ParsedCoverage(COVERAGE_DISABILITY, disability))
+                found.append(ParsedCoverage(COVERAGE_DISABILITY, disability, PAYOUT_MONTHLY))
             survivors = _positive(_decimal(pension, "KITZBAT-SHEERIM-LEALMAN-O-ALMANA"))
             if survivors is not None:
-                found.append(ParsedCoverage(COVERAGE_SURVIVORS, survivors))
+                found.append(ParsedCoverage(COVERAGE_SURVIVORS, survivors, PAYOUT_MONTHLY))
     for row in policy.iterfind("PerutMitryot"):
         if _text(row, "KAYAM-KISUY-BITUCHI-COLECTIVI-LEAMITIM") != "1":
             continue
         coverage_type = UMBRELLA_COVERAGE_TYPES.get(_text(row, "KOD-SUG-MUTZAR-BITUACH") or "")
         if coverage_type:
-            found.append(ParsedCoverage(coverage_type, _positive(_decimal(row, "SCHUM-BITUACH"))))
+            found.append(
+                ParsedCoverage(
+                    coverage_type,
+                    _positive(_decimal(row, "SCHUM-BITUACH")),
+                    PAYOUT_BY_COVERAGE.get(coverage_type),
+                )
+            )
     return found
 
 
 def _policy(
     policy: etree._Element,
     *,
-    client_id: str,
+    client: tuple[str, str],
+    owner: ParsedOwner | None,
     company: str,
     product_code: str,
     agent_license: str | None,
@@ -433,7 +493,8 @@ def _policy(
     status = STATUSES.get(_text(policy, "STATUS-POLISA-O-CHESHBON") or "")
     deposit_fee, accumulation_fee = _fees(policy)
     return ParsedPolicy(
-        client_id_number=client_id,
+        client_id_number=client[1],
+        client_id_type=client[0],
         policy_number=policy_number,
         managing_company=company,
         product_type=product_type,
@@ -448,6 +509,8 @@ def _policy(
         or _date(policy, "TAARICH-HITZTARFUT-RISHON"),
         coverages=_coverages(policy),
         agent_license=agent_license,
+        distributor_number=_text(policy, "MPR-MEFITZ-BE-YATZRAN"),
+        owner=owner,
     )
 
 
@@ -457,8 +520,12 @@ def parse_mislaka(data: bytes) -> ParseResult:
     A file that is not well-formed, carries a DOCTYPE or fails XSD validation
     yields a single rejection and no data. Inside a valid file:
 
-    * a product whose client has no ID, an ID that fails the check digit, or a
-      non-ID identifier (passport, corporation) is rejected with all its policies;
+    * every policy goes to its insured / member. A policy whose insured has no
+      identifier (``missing_id``), an Israeli ID that fails the check digit
+      (``invalid_id_check_digit``) or an identifier that is neither an ID nor
+      a passport (``unsupported_id_type``) is rejected;
+    * an owner who is another person (ID or passport) is returned as
+      ``ParsedPolicy.owner``; a corporate / other owner is not imported;
     * a policy without a number is rejected;
     * the same managing company + policy number twice: the last one is kept and
       the earlier one is recorded as ``duplicate_policy``.
@@ -467,7 +534,7 @@ def parse_mislaka(data: bytes) -> ParseResult:
     if root is None:
         return ParseResult(SOURCE_MISLAKA, rejected=[rejection] if rejection else [])
 
-    clients: dict[str, ParsedClient] = {}
+    clients: dict[tuple[str, str], ParsedClient] = {}
     policies: dict[tuple[str, str], tuple[ParsedPolicy, str]] = {}
     rejected: list[RejectedRow] = []
 
@@ -480,37 +547,42 @@ def parse_mislaka(data: bytes) -> ParseResult:
                 continue
             netunei = mutzar.find("NetuneiMutzar")
             lakoach = netunei.find("YeshutLakoach")
-            lakoach_path = f"{where}/NetuneiMutzar/YeshutLakoach"
-            raw_id = _text(lakoach, "MISPAR-ZIHUY-LAKOACH")
-            if raw_id is None:
-                rejected.append(RejectedRow(lakoach_path, "missing_id"))
-                continue
-            if _text(lakoach, "SUG-MEZAHE-LAKOACH") != "1":
-                rejected.append(RejectedRow(lakoach_path, "unsupported_id_type"))
-                continue
-            client_id = _normalise_id(raw_id)
-            if not is_valid_israeli_id(client_id):
-                rejected.append(RejectedRow(lakoach_path, "invalid_id_check_digit"))
-                continue
-
-            parsed = _client(lakoach, client_id)
-            clients[client_id] = _merge(clients[client_id], parsed) if client_id in clients else parsed
-
+            # None when the owner is a corporation, unidentified or has a bad ID.
+            owner_identity, _ = _identity(
+                _text(lakoach, "SUG-MEZAHE-LAKOACH"), _text(lakoach, "MISPAR-ZIHUY-LAKOACH")
+            )
             product_code = _text(netunei, "SUG-MUTZAR") or ""
             agent_license = _agent_license(mutzar)
+
             for pi, policy in enumerate(mutzar.iterfind("HeshbonotOPolisot/HeshbonOPolisa"), 1):
                 policy_path = f"{where}/HeshbonotOPolisot/HeshbonOPolisa[{pi}]"
+                insured = policy.find("NetuneiAmitOmevutach")
+                identity, reason = _identity(
+                    _text(insured, "KOD-ZIHUY-LAKOACH"), _text(insured, "MISPAR-ZIHUY")
+                )
+                if identity is None:
+                    rejected.append(RejectedRow(f"{policy_path}/NetuneiAmitOmevutach", reason))
+                    continue
                 policy_number = _text(policy, "MISPAR-POLISA-O-HESHBON")
                 if policy_number is None:
                     rejected.append(RejectedRow(policy_path, "missing_policy_number"))
                     continue
+
+                if identity == owner_identity:
+                    parsed, owner = _client(lakoach, *identity), None
+                else:
+                    parsed = ParsedClient(id_number=identity[1], id_type=identity[0])
+                    owner = _owner(lakoach, owner_identity) if owner_identity else None
+                clients[identity] = _merge(clients[identity], parsed) if identity in clients else parsed
+
                 key = (company, policy_number)
                 if key in policies:
                     rejected.append(RejectedRow(policies[key][1], "duplicate_policy"))
                 policies[key] = (
                     _policy(
                         policy,
-                        client_id=client_id,
+                        client=identity,
+                        owner=owner,
                         company=company,
                         product_code=product_code,
                         agent_license=agent_license,

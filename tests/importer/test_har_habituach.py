@@ -89,29 +89,39 @@ def test_csv_and_xlsx_give_identical_results(stem):
 def test_clean_file(suffix):
     result = parse(CLEAN + suffix)
     assert result.source == "har_habituach"
+    assert result.rejected == []
     # no names in this export: only the ID number
     assert result.clients == [ParsedClient(DANA), ParsedClient(YOAV), ParsedClient(MICHAL)]
+    assert {c.id_type for c in result.clients} == {"israeli_id"}
     assert [p.policy_number for p in result.policies] == [
         "AL-1000001",
+        "HL-0000001",
         "HB-DIRA-77",
         "TM-300200",
         "TM-300201",
+        "TM-300202",
         "88012345",
+        "HL-0000002",
+        "HL-0000003",
     ]
+    # the premium is an insurance premium, never a savings deposit
+    assert all(p.monthly_deposit is None for p in result.policies)
+    for p in result.policies:
+        assert (p.status, p.balance, p.deposit_fee_pct, p.accumulation_fee_pct) == (None,) * 4
+        assert (p.investment_track, p.agent_license, p.distributor_number, p.owner) == (None,) * 4
+        assert p.client_id_type == "israeli_id"
 
     life = by_number(result, "AL-1000001")  # two branch rows of one policy
     assert life.client_id_number == DANA
     assert life.managing_company == "אלון חברה לביטוח"
     assert life.product_type == "ביטוח סיכון"
-    assert life.monthly_deposit == Decimal("330.50")  # 120.50 + 210.00
+    assert life.monthly_premium == Decimal("330.50")  # 120.50 + 210.00
     assert life.join_date == date(2015, 6, 1)  # the earlier start
     assert life.coverages == [ParsedCoverage("מוות"), ParsedCoverage("אובדן כושר עבודה")]
-    assert (life.status, life.balance, life.deposit_fee_pct, life.accumulation_fee_pct) == (None,) * 4
-    assert life.investment_track is None and life.agent_license is None
 
     home = by_number(result, "HB-DIRA-77")
     assert home.product_type == "ביטוח דירה"
-    assert home.monthly_deposit == Decimal("120.00")  # 1440.00 a year / 12
+    assert home.monthly_premium == Decimal("120.00")  # 1440.00 a year / 12
     assert home.join_date == date(2026, 2, 15)
     assert home.coverages == []
 
@@ -119,28 +129,40 @@ def test_clean_file(suffix):
     assert mortgage.client_id_number == YOAV
     assert mortgage.managing_company == "תמר ביטוח"
     assert mortgage.product_type == "ביטוח חיים למשכנתא"
-    assert mortgage.monthly_deposit == Decimal("95.90")
+    assert mortgage.monthly_premium == Decimal("95.90")
 
     accidents = by_number(result, "TM-300201")
     assert accidents.product_type == "ביטוח תאונות אישיות"
-    assert accidents.monthly_deposit == Decimal("40.00")  # 480.00 a year / 12
+    assert accidents.monthly_premium == Decimal("40.00")  # 480.00 a year / 12
 
     one_off = by_number(result, "88012345")
     assert one_off.client_id_number == MICHAL
-    assert one_off.monthly_deposit is None  # a one-off premium is not a monthly deposit
+    assert one_off.monthly_premium is None  # a one-off premium is not a monthly premium
     assert one_off.join_date == date(2010, 10, 10)
 
 
 @pytest.mark.parametrize("suffix", [".xlsx", ".csv"])
-def test_health_rows_are_rejected_and_leave_no_trace(suffix):
+def test_health_rows_are_imported_with_the_allowed_fields_only(suffix):
     result = parse(CLEAN + suffix)
-    assert result.rejected == [
-        RejectedRow("row 7", "health_not_imported"),  # main branch: health
-        RejectedRow("row 11", "health_not_imported"),  # life branch, critical illness
-        RejectedRow("row 13", "health_not_imported"),  # long-term care
-    ]
+    expected = {
+        # policy: (client, label, company, monthly premium, start)
+        "HL-0000001": (DANA, "ביטוח בריאות", "אלון חברה לביטוח", Decimal("89.90"), date(2019, 1, 1)),
+        "TM-300202": (YOAV, "ביטוח מחלות קשות", "תמר ביטוח", Decimal("64.00"), date(2021, 3, 1)),
+        "HL-0000002": (MICHAL, "ביטוח סיעודי", "דקל ביטוח", Decimal("150.00"), date(2012, 1, 1)),
+        "HL-0000003": (YOAV, "ביטוח שיניים", "תמר ביטוח", Decimal("45.00"), date(2025, 7, 1)),
+    }
+    for number, (client, label, company, premium, start) in expected.items():
+        policy = by_number(result, number)
+        assert policy.client_id_number == client
+        assert policy.product_type == label
+        assert policy.managing_company == company
+        assert policy.monthly_premium == premium
+        assert policy.join_date == start
+        assert policy.coverages == []
+        assert policy.monthly_deposit is None
+    # the wording of the branch / product cells of a health row is not passed on
     text = repr(result)
-    for value in ("HL-0000001", "HL-0000002", "TM-300202", "בריאות", "ניתוח", "מחלות", "סיעוד", "89.9", "64.0"):
+    for value in ("ניתוח", "טיפולים", "קבוצתי"):
         assert value not in text
 
 
@@ -152,15 +174,39 @@ def test_free_text_column_is_not_imported(suffix):
     else:
         sheet = openpyxl.load_workbook(io.BytesIO(data)).active
         assert gen.SENTINEL_HAR_FREE_TEXT in sheet["G5"].value
-    text = repr(parse_har_habituach(data, CLEAN + suffix))
+    text = repr(parse_har_habituach(data, CLEAN + suffix))  # health rows carry the note too
     assert "SENTINEL" not in text and "הערה חופשית" not in text
 
 
-def test_client_with_only_health_rows_is_not_created():
-    data = make_csv([row(id_number=MICHAL, main="ביטוח בריאות", secondary="תרופות", product="ביטוח תרופות")])
-    result = parse_har_habituach(data, "x.csv")
-    assert result.clients == [] and result.policies == []
-    assert result.rejected == [RejectedRow("row 2", "health_not_imported")]
+def test_health_label_never_echoes_the_cell_text():
+    rows = [
+        row(policy="H1", main="ביטוח בריאות", secondary="תרופות", product="תרופות שלא בסל - פירוט אישי"),
+        row(policy="H2", main="ביטוח בריאות", secondary="אמבולטורי", product="ייעוץ רפואי"),
+        row(policy="H3", main="בריאות", secondary="סיעוד", product="סיעודי לכל החיים"),
+        row(policy="H4", main="בריאות", secondary="שיניים", product="טיפולי שיניים משמרים"),
+        row(policy="H5", main="ביטוח חיים", secondary="מחלות קשות", product="מחלות קשות מורחב"),
+    ]
+    result = parse_har_habituach(make_csv(rows), "x.csv")
+    assert result.rejected == []
+    assert {p.policy_number: p.product_type for p in result.policies} == {
+        "H1": "ביטוח בריאות",
+        "H2": "ביטוח בריאות",
+        "H3": "ביטוח סיעודי",
+        "H4": "ביטוח שיניים",
+        "H5": "ביטוח מחלות קשות",
+    }
+    assert all(p.coverages == [] and p.monthly_premium == Decimal("100.00") for p in result.policies)
+
+
+def test_health_rider_on_a_life_policy_adds_premium_but_no_coverage():
+    rows = [
+        row(policy="L1", secondary="ריסק", product="ביטוח חיים - ריסק", premium="100"),
+        row(policy="L1", main="ביטוח בריאות", secondary="ניתוחים", product="ניתוחים", premium="30"),
+    ]
+    (policy,) = parse_har_habituach(make_csv(rows), "x.csv").policies
+    assert policy.product_type == "ביטוח סיכון"
+    assert policy.monthly_premium == Decimal("130.00")
+    assert policy.coverages == [ParsedCoverage("מוות")]
 
 
 # --- dirty file -------------------------------------------------------------
@@ -177,8 +223,8 @@ def test_dirty_file_rejections(suffix):
     ]
     assert result.clients == [ParsedClient(YOAV), ParsedClient(DANA)]
     assert [p.policy_number for p in result.policies] == ["TM-400100", "TM-400200"]
-    assert by_number(result, "TM-400200").monthly_deposit == Decimal("55.00")  # the last row wins
-    assert by_number(result, "TM-400100").monthly_deposit == Decimal("75.00")
+    assert by_number(result, "TM-400200").monthly_premium == Decimal("55.00")  # the last row wins
+    assert by_number(result, "TM-400100").monthly_premium == Decimal("75.00")
 
 
 @pytest.mark.parametrize("suffix", [".xlsx", ".csv"])
@@ -206,7 +252,7 @@ def test_title_row_is_optional_and_columns_may_be_reordered():
     assert result.rejected == []
     (policy,) = result.policies
     assert (policy.policy_number, policy.client_id_number) == ("TM-9", DANA)
-    assert policy.monthly_deposit == Decimal("100.00")
+    assert policy.monthly_premium == Decimal("100.00")
 
 
 @pytest.mark.parametrize("delimiter", [";", "\t"])
@@ -242,7 +288,7 @@ def test_numeric_cells_in_xlsx():
     assert result.clients == [ParsedClient(MICHAL)]
     (policy,) = result.policies
     assert policy.policy_number == "88012345"
-    assert policy.monthly_deposit == Decimal("50.00")
+    assert policy.monthly_premium == Decimal("50.00")
     assert policy.join_date == date(2021, 4, 1)
 
 
@@ -270,7 +316,8 @@ def test_premium_types():
     ]
     result = parse_har_habituach(make_csv(rows), "x.csv")
     assert result.rejected == []
-    assert {p.policy_number: p.monthly_deposit for p in result.policies} == {
+    assert all(p.monthly_deposit is None for p in result.policies)
+    assert {p.policy_number: p.monthly_premium for p in result.policies} == {
         "P-M": Decimal("100.00"),
         "P-Y": Decimal("83.33"),
         "P-H": Decimal("100.00"),

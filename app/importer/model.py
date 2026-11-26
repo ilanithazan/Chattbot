@@ -24,12 +24,24 @@ class ParsedClient:
     gender: str | None = None
     marital_status: str | None = None
     num_children: int | None = None
+    id_type: str = "israeli_id"  # ID_ISRAELI | ID_PASSPORT; clients are keyed by (id_type, id_number)
 
 
 @dataclass(frozen=True)
 class ParsedCoverage:
     coverage_type: str
     amount: Decimal | None = None
+    payout_type: str | None = None  # PAYOUT_MONTHLY | PAYOUT_LUMP_SUM | None when unknown
+
+
+@dataclass(frozen=True)
+class ParsedOwner:
+    """Policy owner who is a person other than the insured / member.
+    Corporate owners (employers) are never imported."""
+
+    id_number: str
+    id_type: str  # ID_ISRAELI | ID_PASSPORT
+    name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -47,6 +59,10 @@ class ParsedPolicy:
     join_date: date | None = None
     coverages: list[ParsedCoverage] = field(default_factory=list)
     agent_license: str | None = None
+    client_id_type: str = "israeli_id"
+    monthly_premium: Decimal | None = None  # insurance premium (Har HaBituach), brought to one month
+    distributor_number: str | None = None  # the distributor's number at the managing company
+    owner: ParsedOwner | None = None
 
 
 @dataclass(frozen=True)
@@ -74,13 +90,18 @@ REJECTION_REASONS = frozenset(
         "header_not_found",  # Har HaBituach: the header row is missing
         "missing_id",
         "invalid_id_check_digit",
-        "unsupported_id_type",  # Mislaka: passport / corporation / other
+        "unsupported_id_type",  # Mislaka: the insured is not identified by ID or passport
         "missing_policy_number",
         "missing_company",
         "duplicate_policy",
-        "health_not_imported",
     }
 )
+
+ID_ISRAELI = "israeli_id"
+ID_PASSPORT = "passport"
+
+PAYOUT_MONTHLY = "monthly"
+PAYOUT_LUMP_SUM = "lump_sum"
 
 # Display strings (Hebrew). The explicit code maps live next to each parser.
 STATUS_ACTIVE = "פעיל"
@@ -98,6 +119,7 @@ COVERAGE_DEATH_AND_INCAPACITY = "מוות ואובדן כושר עבודה"
 COVERAGE_PREMIUM_WAIVER = "שחרור מתשלום"
 COVERAGE_SURVIVORS = "שארים"
 COVERAGE_PERSONAL_ACCIDENTS = "תאונות אישיות"
+COVERAGE_CRITICAL_ILLNESS = "מחלות קשות"
 COVERAGE_OTHER = "אחר"
 
 PRODUCT_OTHER = "אחר"

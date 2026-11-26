@@ -14,8 +14,11 @@ from app.vault.crypto import FieldCipher
 from app.vault.tokens import CLIENT_TOKEN_RE, POLICY_TOKEN_RE
 
 
-def _display_name(first: str | None, last: str | None) -> str:
-    return " ".join(p for p in (first, last) if p)
+def _display_name(token: str, first: str | None, last: str | None) -> str:
+    name = " ".join(p for p in (first, last) if p)
+    # A client known only by ID number (Har HaBituach, or an insured who is not
+    # the policy owner) has no name yet. Never fall back to the ID number.
+    return name or f"לקוח ללא שם ({token[-4:]})"
 
 
 def client_names(principal: Principal, tokens: Iterable[str] | None = None) -> dict[str, str]:
@@ -32,7 +35,7 @@ def client_names(principal: Principal, tokens: Iterable[str] | None = None) -> d
     with connect(Zone.REID, principal) as conn:
         rows = conn.execute(text(sql), params).all()
     return {
-        t: _display_name(cipher.decrypt(f, f"{t}:first_name"), cipher.decrypt(l, f"{t}:last_name"))
+        t: _display_name(t, cipher.decrypt(f, f"{t}:first_name"), cipher.decrypt(l, f"{t}:last_name"))
         for t, f, l in rows
     }
 

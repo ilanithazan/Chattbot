@@ -132,7 +132,7 @@
             <KISUY-ISHY-KVOZATI xsi:nil="true"/>
             <NetuneiAmitOmevutach>
               <KOD-ZIHUY-LAKOACH>1</KOD-ZIHUY-LAKOACH>
-              <MISPAR-ZIHUY></MISPAR-ZIHUY>
+              <MISPAR-ZIHUY>030000038</MISPAR-ZIHUY>
             </NetuneiAmitOmevutach>
             <NetuneiSheerim/>
             <PerutShiabudIkul>
@@ -376,7 +376,7 @@
                   <TAARICH-HAFSAKAT-TASHLUM>20261031</TAARICH-HAFSAKAT-TASHLUM>
                   <ACHUZ-ME-SCM-BTH-YESODI xsi:nil="true"/>
                   <ACHUZ-MESACHAR xsi:nil="true"/>
-                  <OFEN-TASHLUM-SCHUM-BITUACH>1</OFEN-TASHLUM-SCHUM-BITUACH>
+                  <OFEN-TASHLUM-SCHUM-BITUACH>2</OFEN-TASHLUM-SCHUM-BITUACH>
                   <SCHUM-BITUACH>6500.00</SCHUM-BITUACH>
                   <TIKRAT-GAG-HATAM-LE-O-K-A xsi:nil="true"/>
                   <ACHUZ-HAGDALAT-GAG-HATAM-O-K-A xsi:nil="true"/>

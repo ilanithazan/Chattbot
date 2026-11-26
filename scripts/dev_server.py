@@ -86,12 +86,16 @@ def demo_model(request: dict):
                 + "\n\nהסכומים מעוגלים לאלף ₪ הקרוב.")
     block = re.search(r"<client_data>\n(.*)\n</client_data>", messages[0]["content"], re.S)
     data = json.loads(block.group(1))
+    fee = lambda value: "לא זמין" if value is None else f"{value}%"  # noqa: E731
     lines = [f"• {p['product_type']} ב{p['managing_company']} ({p['policy']}): "
-             f"{p['deposit_fee_pct']}% מההפקדה, {p['accumulation_fee_pct']}% מהצבירה"
+             f"מההפקדה {fee(p['deposit_fee_pct'])}, מהצבירה {fee(p['accumulation_fee_pct'])}"
              for p in data["policies"]]
-    top = max(data["policies"], key=lambda p: p["accumulation_fee_pct"] or 0)
-    return (f"דמי הניהול של {data['client']} בכל המוצרים:\n" + "\n".join(lines)
-            + f"\n\nדמי הניהול מהצבירה הגבוהים ביותר הם ב-{top['policy']} ({top['accumulation_fee_pct']}%).")
+    known = [p for p in data["policies"] if p["accumulation_fee_pct"] is not None]
+    answer = f"דמי הניהול של {data['client']} בכל המוצרים:\n" + "\n".join(lines)
+    if known:
+        top = max(known, key=lambda p: p["accumulation_fee_pct"])
+        answer += f"\n\nדמי הניהול מהצבירה הגבוהים ביותר הם ב-{top['policy']} ({top['accumulation_fee_pct']}%)."
+    return answer
 
 
 @app.get("/dev/login")

@@ -94,6 +94,32 @@ for _number, _client in enumerate(CLIENTS.values(), 1):
     _client["flat"] = _rng.randint(1, 30)
     _client["zip"] = 1000000 + _rng.randint(0, 899999)
 
+# A fourth person, identified by passport. Written in lower case with a
+# trailing space in the file; the parser trims and upper-cases it.
+PASSPORT = "P5550044"
+PASSPORT_RAW = "p5550044 "
+PASSPORT_CLIENT = {
+    "id": PASSPORT_RAW,
+    "first": "נועם",
+    "last": "אורח",
+    "gender": 1,
+    "born": "19900909",
+    "marital": 1,
+    "children": 0,
+    "street": "דרך התרגול",
+    "city": "כפר בדיקות",
+    "email": "noam.oreach@example.test",
+    "phone": "052-5550104",
+    "house": "7",
+    "flat": 2,
+    "zip": 1000007,
+}
+
+# A corporate policy owner (an employer). Nothing about it may be imported.
+CORPORATE_OWNER_ID = "510000077"
+CORPORATE_OWNER_NAME = "חברה לדוגמה בעמ"
+CORPORATE_OWNER_EMAIL = "office@example.test"
+
 INVALID_ID = with_check_digit("20000009")
 INVALID_ID = INVALID_ID[:8] + str((int(INVALID_ID[8]) + 1) % 10)
 assert not is_valid_israeli_id(INVALID_ID)
@@ -115,7 +141,7 @@ SENTINEL_HOBBY = "SENTINEL-HOBBY-FREE-TEXT"
 SENTINEL_CLAIM = "SENTINEL-CLAIM-COVER-NAME"
 SENTINEL_LOADING = "77.77"  # medical loading %
 SENTINEL_DISABILITY_PCT = "55.55"  # claim: disability %
-SENTINEL_CRITICAL_ILLNESS_SUM = "333333.33"
+CRITICAL_ILLNESS_SUM = "333333.33"  # imported: a cover type with its amount
 SENTINEL_HAR_FREE_TEXT = "SENTINEL-HAR-FREE-TEXT"
 
 # --- XSD driven builder -----------------------------------------------------
@@ -416,7 +442,31 @@ def policy(number, plan, *, status=1, joined=REPORT_DATE, first_joined=None, bud
     return block
 
 
-def mutzar(client_block: dict, product: int, company_id: int, policies: list, *, agent=False) -> dict:
+def corporate_owner() -> dict:
+    return {
+        "SUG-MEZAHE-LAKOACH": 3,
+        "MISPAR-ZIHUY-LAKOACH": CORPORATE_OWNER_ID,
+        "SHEM-PRATI": "",
+        "SHEM-MISHPACHA": CORPORATE_OWNER_NAME,
+        "MIN": 3,
+        "TAARICH-LEYDA": "19000101",
+        "PTIRA": 2,
+        "MATZAV-MISHPACHTI": 0,
+        "ERETZ": "ישראל",
+        "SHEM-YISHUV": "עיר לדוגמה",
+        "E-MAIL": CORPORATE_OWNER_EMAIL,
+    }
+
+
+def mutzar(client_block: dict, product: int, company_id: int, policies: list, *, agent=False, insured=None) -> dict:
+    """``client_block`` is the policy owner (YeshutLakoach). ``insured`` is the
+    (identifier type, identifier) of the insured / member of every policy;
+    by default the owner."""
+    if insured is None:
+        owner_type = client_block["SUG-MEZAHE-LAKOACH"]
+        insured = (owner_type if owner_type in (1, 2) else 1, client_block["MISPAR-ZIHUY-LAKOACH"])
+    for item in policies:
+        item.setdefault("NetuneiAmitOmevutach", {"KOD-ZIHUY-LAKOACH": insured[0], "MISPAR-ZIHUY": insured[1]})
     block = {
         "NetuneiMutzar": {
             "KOD-MEZAHE-YATZRAN": company_id,
@@ -506,7 +556,7 @@ def hevrotbituah() -> dict:
                     "KOLEL-SIUD": 1,
                 },
             ),
-            kisui("מחלות קשות", coverage=7, amount=SENTINEL_CRITICAL_ILLNESS_SUM),
+            kisui("מחלות קשות", coverage=7, amount=CRITICAL_ILLNESS_SUM),
         ],
         PirteyTvia=[
             {
@@ -547,6 +597,32 @@ def hevrotbituah() -> dict:
         ],
         covers=[kisui("חיסכון", basic=True, coverage=8)],
     )
+    employer_owned = policy(
+        "AL-3000004",
+        "מנהלים לדוגמה",
+        joined="20170301",
+        budgets=[
+            taktziv(
+                balances=[(2, "70000.00")],
+                deposit="1900.00",
+                deposit_fee="4.00",
+                accumulation_fee="0.90",
+                tracks=[("מסלול כללי", "70000.00")],
+            )
+        ],
+        covers=[kisui("ביטוח יסודי", basic=True, coverage=1, death_sum="250000.00")],
+    )
+    family_risk = policy(
+        "AL-3000005",
+        "ריסק לדוגמה",
+        joined="20230801",
+        budgets=[taktziv(deposit="95.00")],
+        covers=[
+            kisui("ריסק", coverage=1, amount="400000.00"),
+            kisui("שחרור מתשלום", coverage=6, amount="95.00", **{"OFEN-TASHLUM-SCHUM-BITUACH": 4}),
+        ],
+        **{"SUG-POLISA": 4},
+    )
     return mimshak(
         [
             yatzran(
@@ -555,6 +631,10 @@ def hevrotbituah() -> dict:
                     mutzar(lakoach(dana, HEAROT=SENTINEL_REMARK), 1, company_id, [managers], agent=True),
                     mutzar(lakoach(yoav), 6, company_id, [risk]),
                     mutzar(lakoach(dana), 5, company_id, [savings], agent=True),
+                    # owner: a corporation; insured: Yoav
+                    mutzar(corporate_owner(), 1, company_id, [employer_owned], insured=(1, yoav["id"])),
+                    # owner: Dana; insured: Michal
+                    mutzar(lakoach(dana), 6, company_id, [family_risk], insured=(1, CLIENTS["michal"]["id"])),
                 ],
             )
         ]
@@ -583,10 +663,10 @@ def kupotgemel() -> dict:
                 "KOD-SUG-MUTZAR-BITUACH": 1,
                 "SCHUM-BITUACH": "100000.00",
             },
-            {  # critical illness group cover: must never be imported
+            {  # critical illness group cover
                 "KAYAM-KISUY-BITUCHI-COLECTIVI-LEAMITIM": 1,
                 "KOD-SUG-MUTZAR-BITUACH": 6,
-                "SCHUM-BITUACH": SENTINEL_CRITICAL_ILLNESS_SUM,
+                "SCHUM-BITUACH": CRITICAL_ILLNESS_SUM,
             },
         ],
     )
@@ -632,6 +712,19 @@ def kupotgemel() -> dict:
             )
         ],
     )
+    passport_fund = policy(
+        "GF-555005",
+        "גמל לדוגמה",
+        joined="20220620",
+        budgets=[
+            taktziv(
+                balances=[(2, "8000.00"), (3, "9500.00")],
+                deposit="650.00",
+                accumulation_fee="0.65",
+                tracks=[("מסלול כללי", "17500.00")],
+            )
+        ],
+    )
     return mimshak(
         [
             yatzran(
@@ -641,6 +734,8 @@ def kupotgemel() -> dict:
                     mutzar(lakoach(yoav), 3, company_id, [provident]),
                     mutzar(lakoach(yoav), 9, company_id, [investment]),
                     mutzar(lakoach(michal), 4, company_id, [old_study_fund]),
+                    # member identified by passport
+                    mutzar(lakoach(PASSPORT_CLIENT, **{"SUG-MEZAHE-LAKOACH": 2}), 3, company_id, [passport_fund]),
                 ],
             )
         ]
@@ -814,7 +909,7 @@ def karnotpensiavatikot() -> dict:
                     "TAARICH-TCHILAT-HAVERUT": "19880401",
                     "TAARICH-ERECH-LANENTUNIM": REPORT_DATE,
                 },
-                **{"TKUFAT-ACHSHARA": 0, "TAARICH-TCHILAT-KISUY": "19880401"},
+                **{"TKUFAT-ACHSHARA": 0, "TAARICH-TCHILAT-KISUY": "19880401", "OFEN-TASHLUM-SCHUM-BITUACH": 2},
             )
         ],
         **{"SUG-KEREN-PENSIA": 2, "PENSIA-VATIKA-O-HADASHA": 1},
@@ -843,19 +938,14 @@ def kupotgemel_dirty() -> dict:
             yatzran(
                 "gefen",
                 [
-                    # 1. no ID number
+                    # 1. no ID number (owner and member)
                     mutzar(lakoach(yoav, **{"MISPAR-ZIHUY-LAKOACH": ""}), 3, company_id, [simple("GF-BAD-1", "1.00")]),
                     # 2. ID fails the check digit
                     mutzar(
                         lakoach(yoav, **{"MISPAR-ZIHUY-LAKOACH": INVALID_ID}), 3, company_id, [simple("GF-BAD-2", "2.00")]
                     ),
-                    # 3. passport instead of an ID
-                    mutzar(
-                        lakoach(yoav, **{"SUG-MEZAHE-LAKOACH": 2, "MISPAR-ZIHUY-LAKOACH": "P5550001"}),
-                        3,
-                        company_id,
-                        [simple("GF-BAD-3", "3.00")],
-                    ),
+                    # 3. the member's identity is classified (KOD-ZIHUY-LAKOACH = 3)
+                    mutzar(lakoach(yoav), 3, company_id, [simple("GF-BAD-3", "3.00")], insured=(3, "C5550001")),
                     # 4. good client: missing policy number, a duplicate pair, one good policy
                     mutzar(
                         lakoach(dana),
@@ -938,17 +1028,18 @@ def har_rows() -> list[list[str]]:
         # one policy, two branches: becomes a single policy, premiums added
         [dana, "ביטוח חיים", "ריסק", "ביטוח חיים - ריסק", alon, "01/06/2015 - 31/05/2045", note, "120.50", "חודשית", "AL-1000001", "אישי"],
         [dana, "ביטוח חיים", "אובדן כושר עבודה", "אובדן כושר עבודה", alon, "01/09/2016 - 31/05/2045", "", "210.00", "חודשית", "AL-1000001", "אישי"],
-        # health: never imported
-        [dana, "ביטוח בריאות", "ניתוחים", "ביטוח ניתוחים", alon, "01/01/2019 - 31/12/2099", note, "89.90", "חודשית", "HL-0000001", "אישי"],
+        # health rows: imported with a fixed label, company, premium and start date only
+        [dana, "ביטוח בריאות", "ניתוחים", "ניתוחים וטיפולים מחליפי ניתוח", alon, "01/01/2019 - 31/12/2099", note, "89.90", "חודשית", "HL-0000001", "אישי"],
         # yearly premium
         [dana, "ביטוח כללי", "דירה", "ביטוח דירה", alon, "15/02/2026 - 14/02/2027", "", "1440.00", "שנתית", "HB-DIRA-77", "אישי"],
         [yoav, "ביטוח חיים", "משכנתא", "ביטוח חיים למשכנתא", tamar, "01/01/2020 - 31/12/2044", "", "95.90", "חודשית", "TM-300200", "אישי"],
         [yoav, "תאונות אישיות", "תאונות אישיות", "ביטוח תאונות אישיות", tamar, "01/03/2024 - 28/02/2027", "", "480.00", "שנתית", "TM-300201", "קבוצתי"],
-        # health by secondary branch under a life main branch
+        # critical illness, listed under a life main branch
         [yoav, "ביטוח חיים", "מחלות קשות", "ביטוח מחלות קשות", tamar, "01/03/2021 - 28/02/2051", "", "64.00", "חודשית", "TM-300202", "אישי"],
         # one-off premium: no monthly deposit; numeric-looking policy number
         [michal, "ביטוח חיים", "ריסק", "ביטוח חיים - ריסק", dekel, "10/10/2010 - 09/10/2030", "", "5000.00", "חד פעמית", "88012345", "אישי"],
-        [michal, "ביטוח בריאות", "סיעודי", "ביטוח סיעודי", dekel, "01/01/2012 - 31/12/2099", "", "150.00", "חודשית", "HL-0000002", "קבוצתי"],
+        [michal, "ביטוח בריאות", "סיעודי", "ביטוח סיעודי קבוצתי", dekel, "01/01/2012 - 31/12/2099", "", "150.00", "חודשית", "HL-0000002", "קבוצתי"],
+        [yoav, "ביטוח בריאות", "שיניים", "ביטוח שיניים", tamar, "01/07/2025 - 30/06/2026", note, "540.00", "שנתית", "HL-0000003", "קבוצתי"],
     ]
 
 

@@ -6,18 +6,20 @@ Decisions (also in docs/field-mapping.md):
 
 * The header row is found by its column names; a title row above it is optional.
 * "פרטים נוספים" is free text and is never read.
-* Health rows are not imported at all: a row whose main branch, secondary
-  branch, product type or classification mentions health / medical cover is
-  rejected as ``health_not_imported`` and nothing from it is kept.
+* Health, long-term-care, dental and critical illness rows are imported with
+  a fixed label as product type ("ביטוח בריאות", "ביטוח סיעודי", "ביטוח שיניים",
+  "ביטוח מחלות קשות") plus company, premium and start date. The text of their
+  branch / product cells is never passed on and they get no coverages.
 * The export lists one row per branch of a policy. Rows that share ID,
   company and policy number become one policy; their premiums are added up.
   A row that repeats an earlier row of the same policy with the same branches
   and product is a duplicate: the last one is kept, the earlier one is
   rejected as ``duplicate_policy``.
-* The premium becomes ``monthly_deposit``: monthly as is, yearly / 12,
+* The premium becomes ``monthly_premium``: monthly as is, yearly / 12,
   half-yearly / 6, quarterly / 3 (rounded to agorot). One-off or unknown
-  premium types give no monthly deposit.
+  premium types give no monthly premium. ``monthly_deposit`` is always None.
 * There are no names, balances, fees or statuses in this export.
+* "סיווג תכנית" is not read.
 
 Rejections carry a row number and a reason category, never a value.
 """
@@ -57,7 +59,7 @@ COL_DETAILS = "פרטים נוספים"  # free text: never read
 COL_PREMIUM = 'פרמיה בש"ח'
 COL_PREMIUM_TYPE = "סוג פרמיה"
 COL_POLICY = "מספר פוליסה"
-COL_CLASSIFICATION = "סיווג תכנית"
+COL_CLASSIFICATION = "סיווג תכנית"  # not read
 
 HEADERS = (
     COL_ID,
@@ -75,18 +77,20 @@ HEADERS = (
 _REQUIRED_HEADERS = (COL_ID, COL_POLICY, COL_COMPANY)
 _HEADER_SEARCH_ROWS = 30
 
-# Any of these in a branch / product / classification cell marks a health row.
-HEALTH_KEYWORDS = (
-    "בריאות",
-    "רפוא",
-    "מחלות",
-    "סיעוד",
-    "ניתוח",
-    "תרופות",
-    "השתלות",
-    "שיניים",
-    "אמבולטורי",
-    "אשפוז",
+# Health rows. Checked on ענף ראשי, ענף (משני) and סוג מוצר; the first match
+# gives the product type, and nothing else of those cells is kept.
+HEALTH_LABELS = (
+    ("שיניים", "ביטוח שיניים"),
+    ("סיעוד", "ביטוח סיעודי"),
+    ("מחלות קשות", "ביטוח מחלות קשות"),
+    ("בריאות", "ביטוח בריאות"),
+    ("רפוא", "ביטוח בריאות"),
+    ("מחלות", "ביטוח בריאות"),
+    ("ניתוח", "ביטוח בריאות"),
+    ("תרופות", "ביטוח בריאות"),
+    ("השתלות", "ביטוח בריאות"),
+    ("אמבולטורי", "ביטוח בריאות"),
+    ("אשפוז", "ביטוח בריאות"),
 )
 
 # First match wins; checked on סוג מוצר, then ענף (משני), then ענף ראשי.
@@ -263,8 +267,11 @@ def _start_date(value: object) -> date | None:
     return None
 
 
-def _is_health(*cells: str) -> bool:
-    return any(keyword in cell for cell in cells for keyword in HEALTH_KEYWORDS)
+def _health_label(*cells: str) -> str | None:
+    for keyword, label in HEALTH_LABELS:
+        if any(keyword in cell for cell in cells):
+            return label
+    return None
 
 
 def _product_type(product: str, secondary: str, main: str) -> str:
@@ -292,7 +299,7 @@ def _coverage_type(secondary: str, product: str) -> str | None:
 
 
 class _Row:
-    __slots__ = ("location", "main", "secondary", "product", "monthly", "start")
+    __slots__ = ("location", "main", "secondary", "product", "monthly", "start", "health")
 
     def __init__(
         self,
@@ -302,6 +309,7 @@ class _Row:
         product: str,
         monthly: Decimal | None,
         start: date | None,
+        health: str | None,
     ) -> None:
         self.location = location
         self.main = main
@@ -309,6 +317,7 @@ class _Row:
         self.product = product
         self.monthly = monthly
         self.start = start
+        self.health = health
 
 
 def _parse_rows(rows: list[tuple[int, list[object]]], columns: dict[str, int]) -> ParseResult:
@@ -327,9 +336,7 @@ def _parse_rows(rows: list[tuple[int, list[object]]], columns: dict[str, int]) -
         main = _norm(cell(cells, COL_MAIN_BRANCH))
         secondary = _norm(cell(cells, COL_SECONDARY_BRANCH))
         product = _norm(cell(cells, COL_PRODUCT))
-        if _is_health(main, secondary, product, _norm(cell(cells, COL_CLASSIFICATION))):
-            rejected.append(RejectedRow(location, "health_not_imported"))
-            continue
+        health = _health_label(main, secondary, product)
         id_number = _id_number(cell(cells, COL_ID))
         if not id_number:
             rejected.append(RejectedRow(location, "missing_id"))
@@ -349,7 +356,8 @@ def _parse_rows(rows: list[tuple[int, list[object]]], columns: dict[str, int]) -
         premium = _premium(cell(cells, COL_PREMIUM))
         months = _months(_norm(cell(cells, COL_PREMIUM_TYPE)))
         monthly = premium / months if premium is not None and months else None
-        row = _Row(location, main, secondary, product, monthly, _start_date(cell(cells, COL_PERIOD)))
+        start = _start_date(cell(cells, COL_PERIOD))
+        row = _Row(location, main, secondary, product, monthly, start, health)
 
         group = groups.setdefault((id_number, company, policy_number), {})
         branch_key = (main, secondary, product)
@@ -366,7 +374,7 @@ def _parse_rows(rows: list[tuple[int, list[object]]], columns: dict[str, int]) -
         starts = [r.start for r in branch_rows if r.start is not None]
         coverage_types: list[str] = []
         for r in branch_rows:
-            coverage = _coverage_type(r.secondary, r.product)
+            coverage = None if r.health else _coverage_type(r.secondary, r.product)
             if coverage and coverage not in coverage_types:
                 coverage_types.append(coverage)
         clients.setdefault(id_number, ParsedClient(id_number=id_number))
@@ -375,8 +383,8 @@ def _parse_rows(rows: list[tuple[int, list[object]]], columns: dict[str, int]) -
                 client_id_number=id_number,
                 policy_number=policy_number,
                 managing_company=company,
-                product_type=_product_type(first.product, first.secondary, first.main),
-                monthly_deposit=(
+                product_type=first.health or _product_type(first.product, first.secondary, first.main),
+                monthly_premium=(
                     sum(monthly_parts, Decimal("0")).quantize(_CENT, rounding=ROUND_HALF_UP)
                     if monthly_parts
                     else None

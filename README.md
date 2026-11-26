@@ -4,9 +4,11 @@ Agencies upload pension and insurance data and ask questions about it in a
 chatbot that answers through the Claude API. **No value that identifies a
 person is ever sent to the API.** Rules: [docs/llm-guidelines.md](docs/llm-guidelines.md).
 
-Status: database, identity vault, DLP, LLM gateway, single- and multi-client
-chat, conversation storage, audit log, limits, feature flag and the chat screen
-are built and tested. File import (parsers and upload screen) is next.
+Status: all parts are built and tested on synthetic data: file import
+(Mislaka XML / ZIP, Har HaBituach XLSX / CSV) with a summary, identity vault,
+DLP, LLM gateway, single- and multi-client chat, audit log, limits, and the
+chat, upload and admin screens. Not yet done: checks against real files, the
+real SSO token, and a run against the real Claude API.
 
 ## Architecture
 
@@ -34,6 +36,7 @@ browser ──JWT──> FastAPI
 | `app/llm_gateway/` | Allow-list schemas, per-request policy aliases, outgoing and response DLP, the API call, metadata logging. |
 | `app/chat/` | Chat service (tokenized conversation storage, audit), per-agency limits and feature flag, data loading, the three server-side tools. |
 | `app/main.py`, `app/web/` | HTTP API with streaming (SSE) and the Hebrew RTL chat screen. Self-hosted Heebo font, strict CSP, no third-party requests. |
+| `app/importer/` | Parsers (Mislaka XML validated against the XSDs; Har HaBituach XLSX / CSV) and the import service. Field mapping: [docs/field-mapping.md](docs/field-mapping.md). |
 | `app/retention.py` | Daily job: deletes conversations older than 90 days. |
 | `config/` | System prompt and DLP word lists (editable without code changes). |
 
@@ -74,6 +77,22 @@ prompt caching, the Files API and batches are not used.
 
 The DLP blocklist is read on a read-only role, lives in memory for one request,
 is never logged and is never cached, so it cannot cross agencies.
+
+## File import
+
+- Uploads are sent one file per request as a raw body and held in memory only
+  (50MB limit). Nothing of the raw file is written to disk, stored or logged;
+  the file name is echoed to the uploader and kept nowhere.
+- Identities (ID or passport number, name, phone, e-mail, address, date of
+  birth, policy numbers, a policy owner who is not the insured) go to the vault,
+  encrypted. Analytics gets tokens, the age and month/year dates only.
+- Health underwriting, exclusions, medical loadings, claims, employer details
+  and all free text are never read.
+- The same client or policy uploaded again is updated, not duplicated. A
+  Har HaBituach file adds premiums and never overwrites Mislaka data.
+- A new client is assigned to the agent mapped to the file's distributor number
+  (admin screen), otherwise to the uploader. Admins can reassign.
+- A fee the source does not give stays empty ("לא זמין"), never 0.
 
 ## Operations
 
