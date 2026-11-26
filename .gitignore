@@ -12,3 +12,5 @@ uploads/
 *.xls
 *.csv
 !tests/fixtures/**
+# Official specs and header-only templates (no client data)
+!docs/specs/**
