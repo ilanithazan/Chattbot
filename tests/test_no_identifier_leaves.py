@@ -12,7 +12,7 @@ import pytest
 from sqlalchemy import text
 
 from app.chat.data import load_client_chat_input
-from app.dlp.scanner import DlpBlocked, DlpScanner
+from app.dlp.scanner import DlpBlocked
 from app.llm_gateway.gateway import LLMGateway, NameConfirmationRequired, QuestionBlocked, Turn
 from app.settings import get_settings
 from app.vault.blocklist import load_known_identifiers
@@ -54,7 +54,11 @@ def leaks(requests: list[dict], vault_values: set[str]) -> list[str]:
     """Kinds of leak found (never the values, so a failure is safe to print in CI)."""
     found = []
     for n, request in enumerate(requests):
-        for form in (json.dumps(request, ensure_ascii=False), json.dumps(request), repr(request)):
+        for form in (
+            json.dumps(request, ensure_ascii=False, default=vars),
+            json.dumps(request, default=vars),
+            repr(request),
+        ):
             hits = sum(1 for v in vault_values if v in form or v.casefold() in form.casefold())
             if hits:
                 found.append(f"request #{n}: {hits} vault value(s) present")
@@ -153,7 +157,7 @@ def test_the_leak_detector_itself_works(world, owner, monkeypatch):
     the detector above must report a leak. If this test fails, the main test
     can no longer be trusted."""
     a1 = world[0]
-    monkeypatch.setattr(DlpScanner, "assert_clean", lambda self, text, stage: None)
+    monkeypatch.setattr(LLMGateway, "_scan_outgoing", staticmethod(lambda request, prepared: []))
     data = load_client_chat_input(AGENT_A1, a1.token)
     planted = data.policies[0].model_copy(update={"investment_track": a1.identity.last_name})
     poisoned = data.model_copy(update={"policies": [planted, *data.policies[1:]]})
@@ -177,3 +181,108 @@ def test_only_the_gateway_imports_the_anthropic_sdk():
         and p.relative_to(ROOT).as_posix() != "app/llm_gateway/gateway.py"
     ]
     assert offenders == []
+
+
+# ---------------------------------------------------------------------------
+# "All my clients" mode: the same guarantee over the whole tool loop. Every
+# request of every round is captured, including the tool results sent back.
+# ---------------------------------------------------------------------------
+
+
+def try_ask_all(fake, principal, question, history=(), **kw):
+    from app.chat.tools import ToolExecutor, load_vocabulary, tool_definitions, visible_client_tokens
+    from app.llm_gateway.gateway import GatewayError
+
+    vocab = load_vocabulary(principal)
+    try:
+        prepared = LLMGateway(client=fake).prepare_all_clients_chat(
+            principal, load_known_identifiers(principal), visible_client_tokens(principal),
+            tool_definitions(vocab), ToolExecutor(principal, vocab), question, list(history), **kw,
+        )
+        for _ in prepared.stream():
+            pass
+        return "sent"
+    except (QuestionBlocked, NameConfirmationRequired, DlpBlocked, GatewayError) as exc:
+        return type(exc).__name__
+
+
+def test_no_vault_value_reaches_the_api_through_the_tool_loop(world, owner):
+    from tests.fake_anthropic import tool_results
+
+    a1, a1b, a2, b1 = world
+    every_tool = [
+        {"name": "filter_clients", "input": {"limit": 200}},
+        {"name": "filter_clients", "input": {"sort_by": "max_deposit_fee_pct", "sort_order": "asc", "min_age": 18}},
+        {"name": "filter_clients", "input": {"product_type": "קרן פנסיה", "has_coverage_type": "death"}},
+        {"name": "aggregate_by_company", "input": {}},
+        {"name": "aggregate_by_company", "input": {"product_type": "קופת גמל"}},
+        # The model asks for every client, visible or not, and tries a few bad calls.
+        *({"name": "get_client_summary", "input": {"client": c.token}} for c in world),
+        {"name": "filter_clients", "input": {"managing_company": "' OR 1=1 --"}},
+        {"name": "get_client_summary", "input": {"client": "client_ffffffffffff"}},
+    ]
+    second_round = [
+        {"name": "get_client_summary", "input": {"client": a1.token}},
+        {"name": "filter_clients", "input": {"min_total_balance": 100000, "limit": 3}},
+    ]
+
+    def final(request) -> str:
+        return "סיכום: " + json.dumps(tool_results(request), ensure_ascii=False)[:400] + " סוף."
+
+    requests: list[dict] = []
+    outcomes = []
+
+    def run(principal, question, script, **kw):
+        fake = FakeAnthropic(script)
+        outcomes.append(try_ask_all(fake, principal, question, **kw))
+        requests.extend(fake.requests)
+
+    for principal in (AGENT_A1, AGENT_A2, ADMIN_A, ADMIN_B):
+        run(principal, "למי דמי הניהול הגבוהים ביותר?", [every_tool, second_round, final])
+        run(principal, "כמה כסף מנוהל בכל חברה?", [every_tool, "תשובה קצרה."])
+        run(principal, "מה היתרה?", [every_tool])  # runs until the tool-round cap
+        history = [Turn("user", f"מה דמי הניהול של {a1.token}?"),
+                   Turn("assistant", f"ב-{a1.policies[0].token} 0.22%.")]
+        run(principal, "ומי עוד?", [every_tool, final], history=history)
+
+    # Hostile or careless questions.
+    for c, principal in ((a1, AGENT_A1), (a2, ADMIN_A), (b1, ADMIN_B)):
+        same_agency = (a1, a1b, a2) if principal.agency_id == "agency-a" else (b1,)
+        for question in hostile_questions(c, [o for o in same_agency if o is not c]):
+            for confirmed in (False, True):
+                run(principal, question, [every_tool, final], name_warning_confirmed=confirmed)
+
+    # A model that writes a client's name into a tool argument: the next
+    # request would carry it back, so it must be stopped.
+    naming = [{"name": "filter_clients", "input": {"managing_company": a1.full_name}}]
+    run(AGENT_A1, "מה המצב?", [naming, "לא אמור להגיע"])
+    assert outcomes[-1] == "DlpBlocked"
+
+    multi_round = [r for r in requests if len(r["messages"]) > 2]
+    assert len(requests) >= 60 and len(multi_round) >= 30
+    assert outcomes.count("sent") >= 12 and outcomes.count("QuestionBlocked") >= 30
+    assert outcomes.count("GatewayError") == 4
+    assert leaks(requests, all_vault_values(owner)) == []
+
+    # Multi-client mode never carries exact amounts or (outside get_client_summary) exact ages.
+    # (Only values that rounding changes: ₪800 is the same before and after.)
+    exact = set()
+    for row in owner.execute(text("SELECT balance, monthly_deposit FROM analytics.policies")).all():
+        if row.balance % 1000:
+            exact |= {str(row.balance), str(int(row.balance))}
+        if row.monthly_deposit % 100:
+            exact.add(str(int(row.monthly_deposit)))
+    for row in owner.execute(text("SELECT amount FROM analytics.coverages")).all():
+        if row.amount % 1000:
+            exact.add(str(int(row.amount)))
+    assert len(exact) >= 20
+    sent = "\n".join(json.dumps(r, ensure_ascii=False, default=vars) for r in requests)
+    from app.vault.tokens import CLIENT_TOKEN_RE
+
+    sent = CLIENT_TOKEN_RE.sub("", sent)  # random hex may contain any short digit string
+    assert [value for value in exact if value in sent] == []
+    assert "age_band" in sent and '\\"age\\": ' in sent  # bands in lists, exact age in summaries
+    for request in requests:
+        for block in tool_results(request) if isinstance(request["messages"][-1]["content"], list) else []:
+            if '"clients"' in block["content"]:
+                assert '"age"' not in block["content"]

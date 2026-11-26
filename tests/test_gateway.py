@@ -181,7 +181,8 @@ def test_logs_hold_metadata_only(client_a, caplog):
     assert entry == {
         "event": "llm_call", "request_id": result.request_id, "use_case": "client_chat",
         "agency_id": "agency-a", "user_id": "agent-a1", "status": "ok", "dlp": "clean",
-        "model": "claude-sonnet-5-5", "input_tokens": 321, "output_tokens": 45,
+        "model": "claude-sonnet-5-5", "api_calls": 1, "tool_calls": [],
+        "input_tokens": 321, "output_tokens": 45,
         "stop_reason": "end_turn", "latency_ms": entry["latency_ms"],
     }
     for body in (FEES_QUESTION, "דמי הניהול", "client_data", client_a.token, "policy_"):

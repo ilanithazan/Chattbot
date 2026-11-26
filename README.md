@@ -4,8 +4,9 @@ Agencies upload pension and insurance data and ask questions about it in a
 chatbot that answers through the Claude API. **No value that identifies a
 person is ever sent to the API.** Rules: [docs/llm-guidelines.md](docs/llm-guidelines.md).
 
-Status: skeleton, database, identity vault, DLP and LLM gateway are built and
-tested. File import, chat UI, multi-client tools, limits and audit screens are next.
+Status: skeleton, database, identity vault, DLP, LLM gateway, single-client
+chat and multi-client chat with tools are built and tested. File import, chat
+UI, conversation storage, limits and audit screens are next.
 
 ## Architecture
 
@@ -31,7 +32,7 @@ browser ──JWT──> FastAPI
 | `app/vault/` | Random tokens, AES-256-GCM field encryption, keyed HMAC for re-upload matching, re-identification, DLP blocklist. |
 | `app/dlp/` | ID check digit, phone, e-mail, full dates, client names, known values; question check; streaming guard. |
 | `app/llm_gateway/` | Allow-list schemas, per-request policy aliases, outgoing and response DLP, the API call, metadata logging. |
-| `app/chat/` | Loads the selected client's data from the analytics schema. |
+| `app/chat/` | Loads the selected client's data; the three server-side tools for "all my clients" mode. |
 | `config/` | System prompt and DLP word lists (editable without code changes). |
 
 ## Database roles
@@ -51,6 +52,27 @@ type, managing company, status, balance, monthly deposit, both fee
 percentages, investment track, join month and year, coverage types and amounts.
 Nothing else can be sent: `app/llm_gateway/schemas.py` forbids extra fields.
 
+## What is sent to the model ("all my clients")
+
+No rows are sent up front. The model calls one of three server-side tools; the
+server validates the arguments (enums taken from the agency's own data, and
+numeric ranges; never free text into SQL), runs the query under the asking
+user's row-level security, and returns at most 200 rows.
+
+| Tool | Returns |
+|---|---|
+| `filter_clients` | per client: token, age in a 5-year band, number of policies, total balance, highest accumulation and deposit fee %, total monthly deposit |
+| `aggregate_by_company` | per managing company and product type: clients, policies, total balance, fee statistics. No tokens. |
+| `get_client_summary` | one client: exact age, policies under per-request aliases, coverages |
+
+Balances and coverage amounts are rounded to ₪1,000 and monthly deposits to
+₪100. The full request is DLP-scanned again before every call of the loop, and
+the loop is capped at 5 tool rounds. Strict tool schemas (structured outputs),
+prompt caching, the Files API and batches are not used.
+
+The DLP blocklist is read on a read-only role, lives in memory for one request,
+is never logged and is never cached, so it cannot cross agencies.
+
 ## Remaining risk
 
 - **Names of people who are not clients** (a spouse, a child) cannot be looked
@@ -61,9 +83,13 @@ Nothing else can be sent: `app/llm_gateway/schemas.py` forbids extra fields.
   `config/dlp_vocabulary.txt`), e.g. "אור" or "הראל", are not treated as a
   client's name when they stand alone. With the other half of the name they are caught.
 - **Quasi-identifiers**: age, exact balances and join month together can narrow
-  down a person. Multi-client mode will round amounts.
-- **False blocks** are possible and intended: an 8-9 digit number that happens
-  to pass the ID check digit is blocked.
+  down a person. Multi-client mode rounds amounts and bands ages; the range
+  filters of `filter_clients` still run on exact values server side, so repeated
+  questions could narrow an exact balance or age.
+- **False blocks** are possible and intended: an 8-9 digit number in free text
+  that happens to pass the ID check digit is blocked. Typed amounts inside data
+  objects skip that heuristic but are still compared with every known ID, phone
+  and policy number of the agency.
 
 ## Run locally
 

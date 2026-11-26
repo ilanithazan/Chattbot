@@ -239,3 +239,16 @@ def test_audit_log_write_own_read_admin_only(seeded):
         assert conn.execute(count).scalar() == 1
     with connect(Zone.APP, ADMIN_B) as conn:
         assert conn.execute(count).scalar() == 0
+
+
+def test_dlp_and_reid_roles_are_read_only(seeded):
+    for zone in (Zone.DLP, Zone.REID):
+        for statement in (
+            "UPDATE vault.client_identity SET agency_id = 'agency-b'",
+            "DELETE FROM vault.policy_identity",
+            "INSERT INTO vault.client_identity (client_token, agency_id, id_number_enc, id_lookup_hmac)"
+            " VALUES ('client_z', 'agency-a', '', '')",
+        ):
+            with pytest.raises(DBAPIError, match="permission denied"):
+                with connect(zone, ADMIN_A) as conn:
+                    conn.execute(text(statement))

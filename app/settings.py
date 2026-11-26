@@ -35,6 +35,8 @@ class Settings:
     llm_model: str
     llm_max_tokens: int
     llm_effort: str
+    llm_max_tool_rounds: int
+    tool_row_cap: int
     alert_webhook_url: str
 
     @property
@@ -55,6 +57,11 @@ class Settings:
     def system_prompt(self) -> str:
         return (CONFIG_DIR / "system_prompt.txt").read_text(encoding="utf-8").strip()
 
+    @property
+    def system_prompt_tools(self) -> str:
+        """Added to the system prompt in "all my clients" mode."""
+        return (CONFIG_DIR / "system_prompt_tools.txt").read_text(encoding="utf-8").strip()
+
 
 @lru_cache
 def get_settings() -> Settings:
@@ -71,5 +78,7 @@ def get_settings() -> Settings:
         llm_model=env.get("LLM_MODEL", "claude-sonnet-5-5"),
         llm_max_tokens=int(env.get("LLM_MAX_TOKENS", "16000")),
         llm_effort=env.get("LLM_EFFORT", "medium"),
+        llm_max_tool_rounds=int(env.get("LLM_MAX_TOOL_ROUNDS", "5")),
+        tool_row_cap=int(env.get("TOOL_ROW_CAP", "200")),
         alert_webhook_url=env.get("ALERT_WEBHOOK_URL", ""),
     )
