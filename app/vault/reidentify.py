@@ -61,3 +61,25 @@ def reidentify_text(principal: Principal, tokenized: str) -> str:
     labels = policy_labels(principal, POLICY_TOKEN_RE.findall(tokenized))
     out = CLIENT_TOKEN_RE.sub(lambda m: names.get(m.group(), m.group()), tokenized)
     return POLICY_TOKEN_RE.sub(lambda m: labels.get(m.group(), m.group()), out)
+
+
+class Reidentifier:
+    """Re-identifies a stream of text chunks for one principal, looking each
+    token up once. Holds names in memory only for the life of the request."""
+
+    def __init__(self, principal: Principal) -> None:
+        self._principal = principal
+        self._clients: dict[str, str] = {}
+        self._policies: dict[str, str] = {}
+
+    def __call__(self, tokenized: str) -> str:
+        new_clients = set(CLIENT_TOKEN_RE.findall(tokenized)) - self._clients.keys()
+        if new_clients:
+            found = client_names(self._principal, new_clients)
+            self._clients |= {t: found.get(t, t) for t in new_clients}
+        new_policies = set(POLICY_TOKEN_RE.findall(tokenized)) - self._policies.keys()
+        if new_policies:
+            found = policy_labels(self._principal, new_policies)
+            self._policies |= {t: found.get(t, t) for t in new_policies}
+        out = CLIENT_TOKEN_RE.sub(lambda m: self._clients[m.group()], tokenized)
+        return POLICY_TOKEN_RE.sub(lambda m: self._policies[m.group()], out)
