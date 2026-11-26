@@ -67,3 +67,29 @@ def load_client_chat_input(principal: Principal, client_token: str) -> ClientCha
             for p in policies
         ]
     )
+
+
+def load_portfolio(principal: Principal) -> list[dict]:
+    """Exact per-client totals for the data panel in "all my clients" mode.
+    For display from our own database only; never sent to the LLM."""
+    with connect(Zone.APP, principal) as conn:
+        rows = conn.execute(
+            text(
+                "SELECT c.client_token, c.age, count(p.policy_token) AS policies,"
+                " coalesce(sum(p.balance), 0) AS total_balance,"
+                " coalesce(sum(p.monthly_deposit), 0) AS total_monthly_deposit"
+                " FROM analytics.client_profile c"
+                " LEFT JOIN analytics.policies p USING (client_token)"
+                " GROUP BY c.client_token, c.age"
+            )
+        ).all()
+    return [
+        {
+            "client_token": r.client_token,
+            "age": r.age,
+            "policies": r.policies,
+            "total_balance": float(r.total_balance),
+            "total_monthly_deposit": float(r.total_monthly_deposit),
+        }
+        for r in rows
+    ]

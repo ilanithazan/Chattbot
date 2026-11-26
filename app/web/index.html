@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formaly · עוזר פנסיוני</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">F</span><span>Formaly</span><span class="sep">·</span><span class="product">עוזר פנסיוני</span></div>
+  <div class="user" id="user"></div>
+</header>
+
+<main class="layout">
+  <aside class="clients" aria-label="בחירת לקוח">
+    <h2>לקוחות</h2>
+    <input id="client-search" type="search" placeholder="חיפוש ברשימה" autocomplete="off" aria-label="חיפוש לקוח ברשימה">
+    <button class="client all" id="all-clients" type="button">
+      <span class="avatar">∑</span><span>כל הלקוחות שלי</span>
+    </button>
+    <ul id="client-list"></ul>
+  </aside>
+
+  <section class="chat" aria-label="שיחה">
+    <div class="chat-head">
+      <div>
+        <div class="chat-title" id="chat-title">בחרו לקוח מהרשימה</div>
+        <div class="chat-sub" id="chat-sub">השיחה מתייחסת ללקוח שנבחר. אין צורך להקליד את שמו.</div>
+      </div>
+      <button id="new-chat" type="button" class="ghost" hidden>שיחה חדשה</button>
+    </div>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <form id="ask" class="composer" autocomplete="off">
+      <div class="notice" id="notice" hidden></div>
+      <div class="row">
+        <textarea id="question" rows="1" placeholder="שאלו על הנתונים, למשל: מה דמי הניהול בכל המוצרים?" disabled></textarea>
+        <button id="send" type="submit" disabled>שליחה</button>
+      </div>
+      <p class="hint">אין להקליד שמות או מספרי זהות</p>
+    </form>
+  </section>
+
+  <aside class="panel" aria-label="נתוני הלקוח">
+    <h2 id="panel-title">נתונים</h2>
+    <p class="panel-note">ערכים מדויקים ממסד הנתונים של Formaly. מוצגים לכם בלבד.</p>
+    <div id="panel-body" class="panel-body"><p class="empty">בחרו לקוח כדי לראות את הנתונים.</p></div>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

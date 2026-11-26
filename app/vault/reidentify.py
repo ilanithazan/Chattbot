@@ -37,8 +37,8 @@ def client_names(principal: Principal, tokens: Iterable[str] | None = None) -> d
     }
 
 
-def policy_labels(principal: Principal, tokens: Iterable[str]) -> dict[str, str]:
-    """token -> "company policy-number"."""
+def policy_numbers(principal: Principal, tokens: Iterable[str]) -> dict[str, tuple[str, str]]:
+    """token -> (managing company, policy number)."""
     wanted = sorted(set(tokens))
     if not wanted:
         return {}
@@ -51,7 +51,12 @@ def policy_labels(principal: Principal, tokens: Iterable[str]) -> dict[str, str]
             ),
             {"tokens": wanted},
         ).all()
-    return {t: f"{c} {cipher.decrypt(n, f'{t}:policy_number')}" for t, c, n in rows}
+    return {t: (c, cipher.decrypt(n, f"{t}:policy_number")) for t, c, n in rows}
+
+
+def policy_labels(principal: Principal, tokens: Iterable[str]) -> dict[str, str]:
+    """token -> "company policy-number"."""
+    return {t: f"{c} {n}" for t, (c, n) in policy_numbers(principal, tokens).items()}
 
 
 def reidentify_text(principal: Principal, tokenized: str) -> str:

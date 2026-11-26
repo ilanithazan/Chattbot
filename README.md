@@ -4,9 +4,9 @@ Agencies upload pension and insurance data and ask questions about it in a
 chatbot that answers through the Claude API. **No value that identifies a
 person is ever sent to the API.** Rules: [docs/llm-guidelines.md](docs/llm-guidelines.md).
 
-Status: skeleton, database, identity vault, DLP, LLM gateway, single-client
-chat and multi-client chat with tools are built and tested. File import, chat
-UI, conversation storage, limits and audit screens are next.
+Status: database, identity vault, DLP, LLM gateway, single- and multi-client
+chat, conversation storage, audit log, limits, feature flag and the chat screen
+are built and tested. File import (parsers and upload screen) is next.
 
 ## Architecture
 
@@ -32,7 +32,9 @@ browser ──JWT──> FastAPI
 | `app/vault/` | Random tokens, AES-256-GCM field encryption, keyed HMAC for re-upload matching, re-identification, DLP blocklist. |
 | `app/dlp/` | ID check digit, phone, e-mail, full dates, client names, known values; question check; streaming guard. |
 | `app/llm_gateway/` | Allow-list schemas, per-request policy aliases, outgoing and response DLP, the API call, metadata logging. |
-| `app/chat/` | Loads the selected client's data; the three server-side tools for "all my clients" mode. |
+| `app/chat/` | Chat service (tokenized conversation storage, audit), per-agency limits and feature flag, data loading, the three server-side tools. |
+| `app/main.py`, `app/web/` | HTTP API with streaming (SSE) and the Hebrew RTL chat screen. Self-hosted Heebo font, strict CSP, no third-party requests. |
+| `app/retention.py` | Daily job: deletes conversations older than 90 days. |
 | `config/` | System prompt and DLP word lists (editable without code changes). |
 
 ## Database roles
@@ -73,6 +75,16 @@ prompt caching, the Files API and batches are not used.
 The DLP blocklist is read on a read-only role, lives in memory for one request,
 is never logged and is never cached, so it cannot cross agencies.
 
+## Operations
+
+- **Feature flag, rate limit, daily spend limit**: one row per agency in
+  `analytics.agency_settings` (defaults: on, 30 requests/minute, $50/day).
+  Crossing the spend limit blocks further questions and sends one alert.
+- **Audit log**: every question, blocked or answered: who, which client(s), when,
+  outcome, tools used. Agency admins read it at `/api/admin/audit`.
+- **Alerts** (DLP block, spend limit): always logged; POSTed to `ALERT_WEBHOOK_URL` when set.
+- **Stored conversations** hold tokens only and are deleted after 90 days.
+
 ## Remaining risk
 
 - **Names of people who are not clients** (a spouse, a child) cannot be looked
@@ -101,7 +113,16 @@ sudo -u postgres scripts/dev_db.sh
 pip install -e ".[dev]" && cp .env.example .env
 ```
 
-Fill the keys in `.env`, export it, then:
+To try the screen with synthetic clients and no API key (answers come from a
+canned stand-in that runs through the real gateway, DLP and tools):
+
+```bash
+python scripts/dev_server.py
+```
+
+Then open `http://127.0.0.1:8000/dev/login` (add `?role=admin` for the agency admin).
+
+For a real setup, fill the keys in `.env`, export it, then:
 
 ```bash
 alembic upgrade head
