@@ -14,6 +14,7 @@ from typing import Literal
 from sqlalchemy import text
 
 from app.auth import Principal
+from app.chat import limits
 from app.chat.data import load_client_chat_input
 from app.chat.tools import ToolExecutor, load_vocabulary, tool_definitions, visible_client_tokens
 from app.db import Zone, connect
@@ -72,11 +73,13 @@ class ChatService:
         name_warning_confirmed: bool = False,
     ) -> ChatRun:
         """Everything that can refuse the question happens here, before any
-        streaming starts. Raises ChatNotFound, QuestionBlocked,
-        NameConfirmationRequired, DlpBlocked, QuestionTooLong."""
+        streaming starts. Raises ChatDisabled, SpendLimitReached, RateLimited,
+        ChatNotFound, QuestionBlocked, NameConfirmationRequired, DlpBlocked,
+        QuestionTooLong."""
         question = question.strip()
         if not question or len(question) > MAX_QUESTION_CHARS:
             raise QuestionTooLong()
+        limits.check_and_count(principal)
         history: list[Turn] = []
         if conversation_id is not None:
             scope, client_token, history = self._load_conversation(principal, conversation_id)
@@ -128,6 +131,8 @@ class ChatService:
         finally:
             if status == "ok":
                 self._store_turn(principal, run.conversation_id, result.question, result.answer)
+            if result.input_tokens or result.output_tokens:  # failed calls cost money too
+                limits.record_usage(principal, result.input_tokens, result.output_tokens)
             # Who asked about which client, when. In "all my clients" mode: the
             # clients named in the question or the answer.
             clients = sorted(set(CLIENT_TOKEN_RE.findall(result.question + " " + result.answer)))

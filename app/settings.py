@@ -37,6 +37,9 @@ class Settings:
     llm_effort: str
     llm_max_tool_rounds: int
     tool_row_cap: int
+    price_input_per_mtok_usd: float
+    price_output_per_mtok_usd: float
+    conversation_retention_days: int
     alert_webhook_url: str
 
     @property
@@ -80,5 +83,9 @@ def get_settings() -> Settings:
         llm_effort=env.get("LLM_EFFORT", "medium"),
         llm_max_tool_rounds=int(env.get("LLM_MAX_TOOL_ROUNDS", "5")),
         tool_row_cap=int(env.get("TOOL_ROW_CAP", "200")),
+        # Used only for the daily spend limit. Keep in line with the model in LLM_MODEL.
+        price_input_per_mtok_usd=float(env.get("LLM_PRICE_INPUT_PER_MTOK_USD", "2.00")),
+        price_output_per_mtok_usd=float(env.get("LLM_PRICE_OUTPUT_PER_MTOK_USD", "10.00")),
+        conversation_retention_days=int(env.get("CONVERSATION_RETENTION_DAYS", "90")),
         alert_webhook_url=env.get("ALERT_WEBHOOK_URL", ""),
     )

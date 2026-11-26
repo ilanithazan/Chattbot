@@ -36,6 +36,7 @@ TABLES = [
     "analytics.audit_log",
     "analytics.usage_counters",
     "analytics.agency_settings",
+    "analytics.rate_windows",
     "analytics.coverages",
     "analytics.policies",
     "analytics.client_assignment",
