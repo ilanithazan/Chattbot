@@ -213,12 +213,17 @@ class ToolExecutor:
 
         add(policy_where, "product_type = :product", "product", q.product_type)
         add(policy_where, "managing_company = :company", "company", q.managing_company)
-        add(where, "c.age >= :min_age", "min_age", q.min_age)
-        add(where, "c.age <= :max_age", "max_age", q.max_age)
-        add(where, "p.total_balance >= :min_bal", "min_bal", q.min_total_balance)
-        add(where, "p.total_balance <= :max_bal", "max_bal", q.max_total_balance)
-        add(where, "p.max_acc >= :min_acc", "min_acc", q.min_accumulation_fee_pct)
-        add(where, "p.max_dep >= :min_dep", "min_dep", q.min_deposit_fee_pct)
+        # Numeric filters are snapped to the granularity of the output (5-year age
+        # bands, ₪1,000 balances) and compared with the same rounded figure the
+        # model is shown. Two queries that differ by less than one step therefore
+        # return the same clients, so repeated questions cannot narrow down an
+        # exact age or balance.
+        add(where, "c.age >= :min_age", "min_age", None if q.min_age is None else q.min_age // 5 * 5)
+        add(where, "c.age <= :max_age", "max_age", None if q.max_age is None else q.max_age // 5 * 5 + 4)
+        add(where, "round(p.total_balance, -3) >= :min_bal", "min_bal", round_to(q.min_total_balance, 1000))
+        add(where, "round(p.total_balance, -3) <= :max_bal", "max_bal", round_to(q.max_total_balance, 1000))
+        add(where, "p.max_acc >= :min_acc", "min_acc", _pct(q.min_accumulation_fee_pct))
+        add(where, "p.max_dep >= :min_dep", "min_dep", _pct(q.min_deposit_fee_pct))
         add(
             where,
             "EXISTS (SELECT 1 FROM analytics.coverages v"

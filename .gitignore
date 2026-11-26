@@ -14,3 +14,6 @@ uploads/
 !tests/fixtures/**
 # Official specs and header-only templates (no client data)
 !docs/specs/**
+
+# Local tooling
+.claude/

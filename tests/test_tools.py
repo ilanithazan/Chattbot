@@ -160,3 +160,30 @@ def test_tool_schemas_use_the_agencys_own_vocabulary_as_enums(world):
     for tool in tools.values():
         assert tool["input_schema"]["additionalProperties"] is False
         assert set(tool) == {"name", "description", "input_schema"}  # no strict / cache_control
+
+
+def test_numeric_filters_snap_to_output_granularity(world):
+    """Two queries that differ by less than one output step return the same
+    clients, so an exact balance or age cannot be found by bisection."""
+    a1, a1b, a2, _ = world  # ages 43, 58, 31; total balances shown as 761,000 / 761,000 / 761,000
+
+    def clients(**args):
+        return {r.client for r in run(ADMIN_A, "filter_clients", **args).clients}
+
+    everyone = {a1.token, a1b.token, a2.token}
+    # Balance: every threshold that rounds to the same ₪1,000 gives the same answer.
+    assert clients(min_total_balance=760_500) == clients(min_total_balance=761_000) == everyone
+    assert clients(min_total_balance=761_499.99) == everyone  # exact totals are 761,114-761,120
+    assert clients(min_total_balance=761_500) == clients(min_total_balance=762_000) == set()
+    assert clients(max_total_balance=761_100) == clients(max_total_balance=761_400) == everyone
+    assert clients(max_total_balance=760_499) == set()
+    for low in range(760_500, 761_500, 37):  # a bisection attempt learns nothing below the step
+        assert clients(min_total_balance=low) == everyone
+
+    # Age: every threshold inside one 5-year band gives the same answer.
+    for age in (40, 41, 42, 43, 44):
+        assert clients(min_age=age) == {a1.token, a1b.token}
+        assert clients(max_age=age) == {a1.token, a2.token}
+    assert clients(min_age=45) == {a1b.token}
+    assert clients(max_age=39) == {a2.token}
+    assert clients(min_age=41, max_age=42) == {a1.token}  # the whole 40-44 band, not "41 to 42"
