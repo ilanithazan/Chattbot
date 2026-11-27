@@ -72,7 +72,16 @@ class NameConfirmationRequired(Exception):
 
 
 class GatewayError(Exception):
-    """The API call failed. Details are in the metadata log."""
+    """The API call failed. Carries only what is safe to log or show to an
+    operator: the SDK exception class, the HTTP status and the API's error
+    category. Never the request or the API's message text."""
+
+    def __init__(self, message: str, *, error_class: str | None = None,
+                 status_code: int | None = None, api_error_type: str | None = None) -> None:
+        super().__init__(message)
+        self.error_class = error_class
+        self.status_code = status_code
+        self.api_error_type = api_error_type
 
 
 @dataclass(frozen=True)
@@ -324,8 +333,15 @@ class LLMGateway:
             status = f"stopped:{result.stop_reason}"
             raise
         except anthropic.APIError as exc:
-            status = f"api_error:{type(exc).__name__}"
-            raise GatewayError("LLM call failed") from None
+            status_code = getattr(exc, "status_code", None)
+            body = getattr(exc, "body", None)
+            error = body.get("error") if isinstance(body, dict) else None
+            api_error_type = error.get("type") if isinstance(error, dict) else None
+            status = f"api_error:{type(exc).__name__}:{status_code}:{api_error_type}"
+            raise GatewayError(
+                "LLM call failed", error_class=type(exc).__name__, status_code=status_code,
+                api_error_type=api_error_type if isinstance(api_error_type, str) else None,
+            ) from None
         finally:
             self._log(
                 principal,

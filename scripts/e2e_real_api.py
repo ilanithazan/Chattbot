@@ -61,6 +61,30 @@ class Recorder:
         return self._client.messages.stream(**request)
 
 
+HINTS = {
+    401: "The API key was rejected. Copy the key again (the whole sk-ant-... value) and re-export it.",
+    403: "The key is valid but not allowed to do this. Check the workspace and permissions of the key.",
+    404: "The model name is not available to this key. Set LLM_MODEL to a model the key can use.",
+    400: "The request was rejected. If the message mentions credit or billing, add credit in the Console.",
+    429: "Rate or spend limit reached on the key. Wait a minute or check the limits in the Console.",
+}
+
+
+def check_key_and_model(client, model: str) -> dict | None:
+    """One tiny request with no client data at all ("ping"), to tell a key or
+    model problem apart from a problem in the chat flow. None when it works."""
+    try:
+        client.messages.create(model=model, max_tokens=16, messages=[{"role": "user", "content": "ping"}])
+        return None
+    except anthropic.APIStatusError as exc:
+        return {"error_class": type(exc).__name__, "http_status": exc.status_code,
+                "api_message": str(getattr(exc, "message", ""))[:300],
+                "what_to_do": HINTS.get(exc.status_code, "See the message above.")}
+    except anthropic.APIConnectionError as exc:
+        return {"error_class": type(exc).__name__, "http_status": None,
+                "what_to_do": "Could not reach api.anthropic.com. Check the internet connection, VPN or proxy."}
+
+
 def main() -> int:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("ANTHROPIC_API_KEY is not set. Export the dev key and run again.", file=sys.stderr)
@@ -80,7 +104,12 @@ def main() -> int:
     names = client_names(AGENT)
     target = next(token for token, name in names.items() if name == "דנה בדיקה")
 
-    recorder = Recorder(anthropic.Anthropic())
+    client = anthropic.Anthropic()
+    preflight = check_key_and_model(client, settings.llm_model)
+    if preflight is not None:
+        print(json.dumps({"preflight_failed": preflight}, ensure_ascii=False, indent=2))
+        return 3
+    recorder = Recorder(client)
     service = ChatService(LLMGateway(client=recorder))
     report, start = [], 0
     for scope, question in [("client", q) for q in SINGLE] + [("all", q) for q in MULTI]:
@@ -100,7 +129,8 @@ def main() -> int:
         except DlpBlocked as exc:
             entry["dlp_block"] = f"{exc.stage}: {', '.join(exc.reasons)}"
         except GatewayError as exc:
-            entry["error"] = str(exc)
+            entry["error"] = {"message": str(exc), "error_class": exc.error_class,
+                              "http_status": exc.status_code, "api_error_type": exc.api_error_type}
         entry["requests_sent"] = len(recorder.requests) - start
         start = len(recorder.requests)
         report.append(entry)
